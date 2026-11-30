@@ -1,0 +1,10 @@
+{
+ "PROJECT_DIR": "D:\\work\\my-channel-project",
+ "CHANNEL_URL": "https://www.youtube.com/@CHANNEL",
+ "N_VIDEOS": "20",
+ "TOPIC": "(chủ đề video mới)",
+ "LEVEL": "A",
+ "TARGET_DURATION": "54-67",
+ "VOICE_CHOICE": "Windows SAPI - Microsoft Zira Desktop",
+ "VISUAL_TOOLCHAIN": "dựng bằng mã (Python/PIL + ffmpeg)"
+}

@@ -1,0 +1,582 @@
+{
+ "variables": {
+  "PROJECT_DIR": {
+   "meaning": "Thư mục gốc của dự án (mọi bước lưu ở đây) — ví dụ đã dùng: xem E_examples/E01",
+   "default": "<đường dẫn thư mục dự án>"
+  },
+  "CHANNEL_URL": {
+   "meaning": "Kênh YouTube cần phân tích — ví dụ đã dùng: xem E_examples/E01",
+   "default": "<URL kênh>"
+  },
+  "N_VIDEOS": {
+   "meaning": "Số video mẫu",
+   "default": "20"
+  },
+  "SELECTION_CRITERIA": {
+   "meaning": "Tiêu chí chọn video mẫu",
+   "default": "Shorts có lượt xem cao nhất"
+  },
+  "CONTENT_LANGUAGE": {
+   "meaning": "Ngôn ngữ nội dung video",
+   "default": "en"
+  },
+  "REPORT_LANGUAGE": {
+   "meaning": "Ngôn ngữ báo cáo (Rule ID, tên trường luôn bằng tiếng Anh)",
+   "default": "vi"
+  },
+  "PILOT_ANALYSIS_VIDEOS": {
+   "meaning": "Video phân tích thử trước khi làm hàng loạt (đa dạng: dài/ngắn, cảnh sáng/tối, có/không nhân vật)",
+   "default": "v01, v03, v09"
+  },
+  "CORE_THRESHOLD": {
+   "meaning": "Ngưỡng một đặc điểm được coi là CORE (tỷ lệ video có bằng chứng ĐO ĐƯỢC/QUAN SÁT ĐƯỢC)",
+   "default": "≥ 85% (17/20)"
+  },
+  "CPU_POLICY": {
+   "meaning": "Chính sách tải CPU",
+   "default": "tuần tự, ưu tiên BelowNormal, không chạy song song nhiều tác vụ nặng"
+  },
+  "ASR_MODEL": {
+   "meaning": "Mô hình phiên âm (phải hỏi trước khi tải)",
+   "default": "whisper.cpp ggml-base.en.bin (~142 MB)"
+  },
+  "SKILL_DIR": {
+   "meaning": "Thư mục Skill Rich Clips (nếu có) để dùng công cụ",
+   "default": "{{PROJECT_DIR}}\\rich-clips-suite"
+  },
+  "STYLE_BIBLE_PATH": {
+   "meaning": "Style Bible đã chốt (đầu vào của các prompt nhóm B, C)",
+   "default": "{{PROJECT_DIR}}\\analysis\\step-06-style-bible\\06_style_bible_v1.md"
+  },
+  "JOB_ID": {
+   "meaning": "Mã một lần sản xuất video",
+   "default": "job"
+  },
+  "TOPIC": {
+   "meaning": "Chủ đề video mới (nhóm C)",
+   "default": "(điền)"
+  },
+  "LEVEL": {
+   "meaning": "Mức chủ đề: A đơn giản / B giải thích cơ chế / C kể chuyện phức tạp",
+   "default": "A"
+  },
+  "TARGET_DURATION": {
+   "meaning": "Thời lượng mục tiêu (giây)",
+   "default": "54–67 (giải thích ngắn: 39–47)"
+  },
+  "VOICE_CHOICE": {
+   "meaning": "Cách tạo giọng — do NGƯỜI DÙNG chọn",
+   "default": "Windows SAPI (giọng có sẵn) / người dùng thu / công cụ khác"
+  },
+  "VISUAL_TOOLCHAIN": {
+   "meaning": "Cách tạo hình — do NGƯỜI DÙNG chọn",
+   "default": "dựng bằng mã (Python/PIL + ffmpeg) / người dùng cung cấp asset / chỉ lập kế hoạch"
+  },
+  "APPROVAL_CADENCE": {
+   "meaning": "Nhịp duyệt",
+   "default": "3 đợt mỗi pilot: (HA-01..03) (HA-04..06) (HA-07..09)"
+  },
+  "REVISION_ID": {
+   "meaning": "Mã revision đang mở",
+   "default": "REV-001"
+  }
+ },
+ "prompts": [
+  {
+   "id": "A01",
+   "track": "A",
+   "title": "Video Data Inventory (tải mẫu + kiểm kê)",
+   "file": "A_channel_analysis/A01_video_data_inventory_tai_mau_kiem_ke.md",
+   "variables": [
+    "CHANNEL_URL",
+    "N_VIDEOS",
+    "SELECTION_CRITERIA",
+    "PROJECT_DIR",
+    "CPU_POLICY"
+   ],
+   "prev": null,
+   "next": "A02",
+   "gate": null,
+   "body": "BƯỚC 1 — KIỂM KÊ VÀ CHUẨN BỊ DỮ LIỆU (chỉ kiểm kê, không phân tích)\n\nKênh: {{CHANNEL_URL}}\nViệc cần làm:\n1. Dò công cụ (yt-dlp, ffprobe, ffmpeg) bằng lệnh; báo cái nào thiếu và DỪNG hỏi tôi trước khi cài.\n2. Tạo thư mục {{PROJECT_DIR}}\\videos (mẫu) — chỉ tải {{N_VIDEOS}} video theo tiêu chí: {{SELECTION_CRITERIA}}.\n   Nếu video không đạt (không phải Shorts, bị chặn, tải lỗi, nội dung trùng...), KHÔNG tự thay: báo tôi và đề xuất ứng viên thay thế để tôi chọn.\n3. Đặt tên tệp có số thứ tự + tiêu đề rút gọn (ví dụ 01_Title.mp4). Ghi nhận cả video bị loại và lý do ở thư mục riêng (excluded).\n4. Tạo 01_video_inventory.md gồm bảng: số thứ tự, tệp, tiêu đề đầy đủ, URL, lượt xem tại thời điểm tải, độ dài, độ phân giải, tỷ lệ khung, fps, số frame, codec, bitrate, kích thước, trạng thái tải.\n   Mọi thông số kỹ thuật lấy từ ffprobe (MEASURED). KHÔNG đoán thông tin kỹ thuật; thiếu thì ghi \"không rõ\".\n5. Phần cuối: danh sách điểm cần chú ý cho bước sau (ví dụ video có tiêu đề/độ dài bất thường), không kết luận về phong cách.\nRàng buộc: {{CPU_POLICY}}. Dừng sau khi xong 01_video_inventory.md và báo cáo theo mẫu cuối bước."
+  },
+  {
+   "id": "A02",
+   "track": "A",
+   "title": "Kiểm tra kiểm kê & tiền xử lý",
+   "file": "A_channel_analysis/A02_kiem_tra_kiem_ke_tien_xu_ly.md",
+   "variables": [
+    "PROJECT_DIR",
+    "CPU_POLICY"
+   ],
+   "prev": "A01",
+   "next": "A03",
+   "gate": null,
+   "body": "BƯỚC 1.1 — KIỂM TRA KIỂM KÊ VÀ TIỀN XỬ LÝ\n\nDựa trên 01_video_inventory.md và thư mục video, thực hiện (không sửa tệp bước 1):\n1. Kiểm tra FPS: r_frame_rate và avg_frame_rate từng video; CFR hay VFR; chênh lệch nào bất thường.\n2. Kiểm kê âm thanh: có/không audio, codec, tần số mẫu, số kênh, thời lượng audio so với video, mức âm lượng (volumedetect: mean/max).\n3. Kiểm kê caption: caption cháy cứng (burned-in) hay phụ đề rời (soft subs)? Có/không; quan sát trên vài khung mẫu (OBSERVED) — không kết luận nếu không nhìn thấy.\n4. Ánh xạ ID: bảng v01…vNN ↔ tên tệp ↔ tiêu đề ↔ URL (ID này dùng xuyên suốt các bước sau).\n5. Ghi mọi sai khác giữa kiểm kê bước 1 và đo mới (không sửa bước 1, chỉ ghi nhận).\nĐầu ra: 01_1_preprocessing_validation.md. {{CPU_POLICY}}. Dừng và báo cáo."
+  },
+  {
+   "id": "A03",
+   "track": "A",
+   "title": "Trích khung hình thích ứng & phân tích thời gian",
+   "file": "A_channel_analysis/A03_trich_khung_hinh_thich_ung_phan_tich_tho.md",
+   "variables": [
+    "PROJECT_DIR",
+    "CPU_POLICY"
+   ],
+   "prev": "A02",
+   "next": "A04",
+   "gate": null,
+   "body": "BƯỚC 2 — TRÍCH KHUNG HÌNH VÀ PHÂN TÍCH THỜI GIAN\n\nMục tiêu: có kho khung hình đủ để phân tích cấu trúc hình ảnh và nhịp dựng, KHÔNG tạo/ngoại suy khung hình.\n1. Lấy mẫu thích ứng theo mục đích:\n   - 2 fps: cấu trúc toàn video;  - 5 fps: nhịp cảnh;  - 10 fps: chuyển động/chuyển cảnh;  - 30 fps: chỉ quanh các điểm nghi là cắt/chuyển cảnh/đổi caption (cửa sổ ngắn).\n2. Cấu trúc thư mục: frames/vNN/<mật_độ>/..., kèm frames/manifest.csv (video, mật_độ, chỉ số khung, thời điểm giây, đường dẫn).\n3. Phát hiện cảnh/chuyển cảnh (nêu thuật toán và ngưỡng), tách \"cắt cứng 1 frame\" khỏi \"hòa trộn nhiều frame\".\n4. Báo cáo 02_frame_extraction_report.md: tham số, số khung từng video, thời gian chạy, lỗi, hạn chế (mẫu thưa có thể bỏ sót chuyển cảnh nhanh).\nRàng buộc: {{CPU_POLICY}} — chạy từng video một, ghi tiến độ; nếu một lệnh dự kiến > vài phút thì chạy nền. Dừng và báo cáo."
+  },
+  {
+   "id": "A04",
+   "track": "A",
+   "title": "Phân tích hình ảnh sâu (thử 3 video rồi mở rộng)",
+   "file": "A_channel_analysis/A04_phan_tich_hinh_anh_sau_thu_3_video_roi_m.md",
+   "variables": [
+    "PILOT_ANALYSIS_VIDEOS",
+    "PROJECT_DIR",
+    "CPU_POLICY"
+   ],
+   "prev": "A03",
+   "next": "A05",
+   "gate": null,
+   "body": "BƯỚC 3 — PHÂN TÍCH HÌNH ẢNH SÂU\n\nQuy trình: (a) phân tích thử {{PILOT_ANALYSIS_VIDEOS}} → báo tôi xem phương pháp có ổn không; (b) sau khi tôi đồng ý mới phân tích các video còn lại.\nVới mỗi video, mô tả (mỗi nhận định gắn nhãn OBSERVED/MEASURED/INFERRED/UNVERIFIED + khung hình dẫn chứng dạng vNN fNNNN):\n- Nhân vật: hình dạng, viền, tỷ lệ (ước lượng, không khẳng định số), mặt/biểu cảm, trang phục, cách phân biệt vai trò.\n- Môi trường: mức hoàn thiện (2D/3D/stylized...), số lớp không gian, kỹ thuật tạo chiều sâu, bảng màu, ánh sáng.\n- Camera: cỡ cảnh, chuyển động (mô tả hiệu ứng nhìn thấy, không dùng thuật ngữ máy quay nếu không chắc), chuyển cảnh.\n- Caption: có/không, vị trí, kiểu, số từ mỗi lần hiện, tần suất đổi (đo bằng OCR/khung nếu có).\n- Chữ trong cảnh, đồ họa phủ.\nĐầu ra trong analysis\\step-03-visual-analysis\\: 03_pilot_analysis.md, 03_video_visual_profiles.md, 03_cross_video_comparison.md, 03_visual_evidence.csv (mỗi dòng một bằng chứng: id, video, khung, nhãn, mô tả), 03_analysis_gaps.md, 03_execution_summary.md.\nQuy tắc: không suy từ một khung sang cả video nếu chưa kiểm khung khác; ghi khoảng trống (G-##); {{CPU_POLICY}}. Dừng và báo cáo."
+  },
+  {
+   "id": "A05",
+   "track": "A",
+   "title": "Phân tích mẫu hình xuyên video",
+   "file": "A_channel_analysis/A05_phan_tich_mau_hinh_xuyen_video.md",
+   "variables": [
+    "CORE_THRESHOLD",
+    "PROJECT_DIR",
+    "N_VIDEOS"
+   ],
+   "prev": "A04",
+   "next": "A06",
+   "gate": null,
+   "body": "BƯỚC 4 — PHÂN TÍCH MẪU HÌNH XUYÊN VIDEO\n\nDùng kết quả bước 1–3 (không đọc lại video nếu không cần; nếu cần kiểm một điểm thì nêu rõ).\n1. Lập bảng tần suất cho từng đặc điểm: bao nhiêu video có (n/{{N_VIDEOS}}), loại bằng chứng, danh sách video không có.\n2. Phân loại theo quy tắc trong 02_EVIDENCE: CORE (ngưỡng {{CORE_THRESHOLD}}, bằng chứng OBSERVED/MEASURED), COMMON, OPTIONAL, OUTLIER/VIDEO-SPECIFIC. Phần INFERRED tách riêng.\n3. Với mỗi OUTLIER: mô tả video nào, khác gì, có thể do bối cảnh nào (đánh dấu INFERRED).\n4. Ghi các mâu thuẫn giữa bước (K-##) và khoảng trống (G-##).\nKHÔNG viết hướng dẫn tạo video hay Style Bible ở bước này.\nĐầu ra: 04_cross_video_pattern_analysis.md (+ dữ liệu phụ trong analysis\\step-04-pattern-analysis\\). Dừng và báo cáo."
+  },
+  {
+   "id": "A06",
+   "track": "A",
+   "title": "Kể chuyện, âm thanh & dựng",
+   "file": "A_channel_analysis/A06_ke_chuyen_am_thanh_dung.md",
+   "variables": [
+    "ASR_MODEL",
+    "CONTENT_LANGUAGE",
+    "CPU_POLICY",
+    "PROJECT_DIR"
+   ],
+   "prev": "A05",
+   "next": "A07",
+   "gate": null,
+   "body": "BƯỚC 5 — KỂ CHUYỆN, ÂM THANH VÀ DỰNG (đào sâu)\n\nYêu cầu của tôi là \"nghe trực tiếp\". Nếu bạn KHÔNG nghe được audio: nói rõ ngay, KHÔNG giả vờ nghe; thay bằng đo (ffmpeg volumedetect/ebur128/silencedetect, F0 nếu có công cụ) + phiên âm. Mọi nhận định cần \"nghe\" (giới tính, accent, cảm xúc, có/không nhạc nền, SFX, ambience) ghi UNVERIFIED trừ khi đo được.\nTrước khi tải mô hình ASR ({{ASR_MODEL}}) phải hỏi tôi.\nPhân tích và ghi vào analysis\\step-05-storytelling-audio-editing\\ (10 tệp):\n05_voice_over_analysis.md (từ/s, ngắt nghỉ, âm lượng, F0 nhất quán), 05_music_sound_effects.md, 05_editing_pacing_analysis.md (vi mô/vĩ mô, giữ cảnh, cắt cứng vs hòa trộn), 05_caption_synchronization.md (độ phủ lời, nhịp nhóm, lệch caption–giọng), 05_storytelling_deep_analysis.md (hook, cấu trúc pha, tiết lộ, kết, curiosity gap), 05_audio_visual_integration.md (hình minh họa đúng lời, độ lệch), 05_av_timeline.csv (mỗi dòng một sự kiện; định nghĩa tập trường ở đầu tệp, ví dụ: video, t_start, t_end, loại sự kiện, câu/từ, pha, cỡ cảnh, caption, âm lượng...), 05_cross_video_comparison.md, 05_analysis_gaps.md, 05_execution_summary.md.\nQuy tắc: định nghĩa rõ mỗi số đo (ví dụ \"cắt cứng\" là gì, \"nhóm caption\" là gì) vì định nghĩa khác nhau cho số khác nhau (đó là nguồn mâu thuẫn chính); {{CPU_POLICY}}. Dừng sau bước 5, không sang bước 6."
+  },
+  {
+   "id": "A07",
+   "track": "A",
+   "title": "Ma trận hợp nhất bằng chứng",
+   "file": "A_channel_analysis/A07_ma_tran_hop_nhat_bang_chung.md",
+   "variables": [
+    "PROJECT_DIR"
+   ],
+   "prev": "A06",
+   "next": "A08",
+   "gate": null,
+   "body": "BƯỚC 6.1 — MA TRẬN HỢP NHẤT BẰNG CHỨNG\n\nTrước khi làm: LIỆT KÊ các tệp nguồn bạn sẽ đọc (đường dẫn) và báo tệp nào thiếu. KHÔNG viết Style Bible. KHÔNG sửa tệp bước 1–5.\n1. Với mỗi phát hiện: một dòng trong 06_evidence_matrix.csv: finding_id (F-###), nhóm, mô tả, lớp đề xuất (CORE/COMMON/OPTIONAL/OUTLIER/UNVERIFIED), loại bằng chứng, n/N, độ tin cậy, nguồn (tệp + mục), group_id (gộp bản trùng).\n2. 06_evidence_conflicts.md: mỗi mâu thuẫn K-##: hai nguồn, hai kết quả, nguyên nhân khả dĩ (định nghĩa/phương pháp), xử lý mặc định đề xuất, ảnh hưởng.\n3. 06_core_patterns.md: các đặc điểm CORE kèm bằng chứng.\n4. 06_consolidation_summary.md: số liệu tổng, khoảng trống G-##, điểm cần tôi duyệt.\nKiểm tra: mọi finding có nguồn; không finding CORE nào chỉ dựa vào INFERRED. Dừng và báo cáo."
+  },
+  {
+   "id": "A08",
+   "track": "A",
+   "title": "Style Bible V1",
+   "file": "A_channel_analysis/A08_style_bible_v1.md",
+   "variables": [
+    "PROJECT_DIR"
+   ],
+   "prev": "A07",
+   "next": "B01",
+   "gate": null,
+   "body": "BƯỚC 6.2 — STYLE BIBLE V1\n\nĐầu vào: 06_evidence_matrix.csv + 06_evidence_conflicts.md + quyết định K-## của tôi (nếu tôi nói \"Duyệt mặc định\" thì dùng xử lý mặc định và ghi vào Nhật ký quyết định).\nCấu trúc 10 mục: 00 phạm vi + nhật ký quyết định; 01 nhận diện kênh; 02 nhân vật; 03 môi trường; 04 camera; 05 kể chuyện; 06 âm thanh; 07 caption; 08 dựng/nhịp; 09 tích hợp hình–lời; 10 danh sách kiểm (Verified / Flexible / Unverified).\nMỗi quy tắc là một \"thẻ\": Rule ID, lớp, loại bằng chứng, độ tin cậy, finding ID nguồn, phạm vi, giới hạn, hướng dẫn áp dụng, cách kiểm QA (đo được càng cụ thể càng tốt, có ngưỡng và nguồn ngưỡng).\nQuy tắc nghiêm: Verified Rule chỉ từ CORE có bằng chứng OBSERVED/MEASURED; phần INFERRED loại khỏi quy tắc; Unverified ghi rõ \"không dùng làm yêu cầu\".\nĐầu ra (analysis\\step-06-style-bible\\): 06_rich_clips_style_bible_v1.md, 06_visual_style_reference.md, 06_storytelling_reference.md, 06_audio_caption_reference.md, 06_production_qa_checklist.md, 06_style_bible_traceability.csv (rule → finding → nguồn), 06_style_bible_summary.md.\nKiểm tra tự động: mọi Rule ID trong tài liệu có trong traceability; mọi finding được dẫn có trong ma trận; không Verified Rule nào dẫn tới finding không-CORE. Dừng và báo cáo."
+  },
+  {
+   "id": "A09",
+   "track": "A",
+   "title": "Đóng khoảng trống (tùy chọn)",
+   "file": "A_channel_analysis/A09_dong_khoang_trong_tuy_chon.md",
+   "variables": [
+    "PROJECT_DIR",
+    "CPU_POLICY",
+    "N_VIDEOS",
+    "CORE_THRESHOLD"
+   ],
+   "prev": "A08",
+   "next": "B05",
+   "gate": null,
+   "body": "ĐÓNG KHOẢNG TRỐNG G-##\n\nVới từng khoảng trống tôi chọn (ví dụ: G-01 nghe audio/loại giọng; G-02 đặc tả caption: font, cỡ, độ dày viền; G-03 tỷ lệ đầu/thân nhân vật):\n1. Đề xuất phương pháp đo + công cụ + chi phí CPU; HỎI tôi trước khi cài/tải.\n2. Đo trên toàn bộ {{N_VIDEOS}} video (hoặc nêu rõ mẫu), ghi n/N và phân bố.\n3. Chỉ khi đạt ngưỡng {{CORE_THRESHOLD}} mới đề xuất thăng cấp rule; viết đề xuất thay đổi Style Bible (phiên bản mới V1.x, KHÔNG ghi đè V1), kèm finding ID mới.\n4. Chạy bộ kiểm tra truy xuất và (nếu đã có Skill) chạy lại validator liên quan.\nĐầu ra: báo cáo đo + đề xuất thay đổi. Dừng và hỏi tôi duyệt."
+  },
+  {
+   "id": "B01",
+   "track": "B",
+   "title": "Phạm vi & năng lực của Skill",
+   "file": "B_skill_design/B01_pham_vi_nang_luc_cua_skill.md",
+   "variables": [
+    "STYLE_BIBLE_PATH",
+    "PROJECT_DIR"
+   ],
+   "prev": "A08",
+   "next": "B02",
+   "gate": null,
+   "body": "BƯỚC 7.1 — PHẠM VI VÀ NĂNG LỰC CỦA SKILL (chỉ thiết kế, chưa viết Skill)\n\nĐầu vào: {{STYLE_BIBLE_PATH}} và các tài liệu bước 6. Đầu ra: analysis\\step-07-skill-architecture\\07_skill_scope.md gồm:\n1. Mục đích Skill; 2. Người dùng mục tiêu; 3. Hợp đồng đầu vào (IN-01…): chủ đề, ý tưởng, script có sẵn, voice-over có sẵn, tài liệu nghiên cứu, hình tham khảo, asset, thời lượng/định dạng, ngôn ngữ, khai báo lựa chọn linh hoạt — mỗi mục: bắt buộc?, dùng để làm gì, ràng buộc;\n4. Hợp đồng đầu ra (OUT-01…): topic brief, story structure, script, voice-over spec, timeline, visual plan, character/environment spec, camera plan, caption timeline, AV map, production plan, render, QA report, traceability — kèm Rule ID liên quan;\n5. Năng lực lõi (CAP-xx) và phân loại tự động hóa từng nhiệm vụ (T-xx): FULLY AUTOMATED / AI-ASSISTED / HUMAN APPROVAL REQUIRED / MANUAL — có lý do;\n6. Điểm phải có người duyệt (HA-01…09): sau topic, structure, script, voice (nghe), thiết kế/asset, kế hoạch tích hợp, rough cut, QA, nhận bàn giao;\n7. Non-goals (không dự đoán lượt xem, không đăng bài, không sao chép nội dung kênh nguồn, không khẳng định sự thật thay người...);\n8. Hạn chế đã biết (L-xx), gồm mọi khoảng trống G-## và rule Unverified;\n9. Tiêu chí nghiệm thu (AC-xx) đo được.\nQuy tắc: nhiệm vụ phụ thuộc công cụ phải ghi \"phụ thuộc công cụ\"; không giả định công cụ có sẵn. Dừng và báo cáo."
+  },
+  {
+   "id": "B02",
+   "track": "B",
+   "title": "Kiến trúc module",
+   "file": "B_skill_design/B02_kien_truc_module.md",
+   "variables": [
+    "PROJECT_DIR"
+   ],
+   "prev": "B01",
+   "next": "B03",
+   "gate": null,
+   "body": "BƯỚC 7.2 — KIẾN TRÚC MODULE\n\nĐề xuất của tôi (bạn được phép điều chỉnh có lý do): 12 module — Topic Research & Selection; Story Structure Selector; Script Writer; Voice-over Planner; Narrative Timeline Builder; Visual Beat Planner; Character & Environment Designer; Camera & Animation Planner; Caption Planner; Audio-Visual Integrator; Production & Render; Audio-Visual QA. Quy trình đề xuất: Topic → Story → Script → Voice-over → Narrative beat → Word/Sentence timeline → Visual beat plan → AV mapping → Visual timing → Caption timing → Camera/animation → Production → AV QA → Final render.\nViệc cần làm: ĐÁNH GIÁ quy trình này (đừng chấp nhận nguyên) — đặc biệt: timeline từng từ chỉ có sau khi có audio (cân nhắc timeline 2 lượt provisional/aligned); voice-over thật hay đặc tả; tạo asset (không xác định) tách khỏi ráp/render; QA nên chạy ở nhiều cổng chứ không chỉ sau render; thiết kế nhân vật/môi trường nên đứng sớm; caption chỉ phụ thuộc script + timing từ nên chạy song song được.\nĐầu ra (analysis\\step-07-skill-architecture\\): 07_skill_architecture.md (nguyên tắc, ánh xạ module, bảng rule→module cho MỌI rule, registry tham số, cách cập nhật Style Bible không phá module, chiến lược kiểm thử), 07_module_specifications.md (mục đích, trách nhiệm, input, output, rule áp dụng, validator, tự động hóa, HA, chế độ độc lập, lỗi, retry), 07_workflow_diagram.md (Mermaid), 07_data_contracts.md (JSON Schema 2020-12 + ví dụ + ràng buộc tham chiếu chéo + mức validation), 07_dependency_map.md (ma trận, tầng song song, vô hiệu hóa), 07_error_handling.md (mã lỗi, lớp retry R0–R4, định tuyến lỗi QA).\nKiểm tra bằng chương trình: DAG không chu trình; mọi rule được gán ≥1 module; mọi ví dụ hợp lệ schema và có ca âm bị từ chối. Ngưỡng số đặt trong registry tham số, KHÔNG trong schema. Dừng và báo cáo."
+  },
+  {
+   "id": "B03",
+   "track": "B",
+   "title": "Điều khiển thực thi & kiểm soát chất lượng",
+   "file": "B_skill_design/B03_dieu_khien_thuc_thi_kiem_soat_chat_luong.md",
+   "variables": [
+    "PROJECT_DIR"
+   ],
+   "prev": "B02",
+   "next": "B04",
+   "gate": null,
+   "body": "BƯỚC 7.3 — ĐIỀU KHIỂN THỰC THI\n\n1. Execution modes: ANALYSIS, PLANNING, PRODUCTION, REVIEW, ITERATION (mỗi mode: module được chạy, được ghi gì, không được làm gì, điều kiện vào/ra).\n2. Workflow state: NOT_STARTED, IN_PROGRESS, WAITING_FOR_INPUT, WAITING_FOR_APPROVAL, COMPLETED, FAILED, NEEDS_REVISION (chuyển trạng thái, trạng thái tổng hợp khi nhiều nhánh song song).\n3. Quality gates 1–9: Topic, Story, Script, Voice-over, Timeline, Visual Plan, AV Integration, Render, Final QA. MỖI gate có điều kiện PASS, FAIL, PASS WITH LIMITATIONS (chính sách mức nghiêm trọng: Blocker luôn FAIL; Major cần người chấp nhận; Minor tự ghi; Unverified không ảnh hưởng).\n4. Human approval: ma trận HA (cái gì, ai quyết định điều gì máy không thể, từ chối thì quay về đâu, khi nào hết hiệu lực).\n5. Revision: xác định module gây lỗi (đi ngược upstream, validator trước), dữ liệu bị ảnh hưởng (bao đóng phụ thuộc, mức phần tử), KHÔNG chạy lại module không liên quan, tạo revision mới, kiểm tra lại phụ thuộc (validator trước, sinh lại sau; carry-forward khi vẫn hợp lệ).\n6. Consistency: nhân vật, môi trường, voice–script, caption–narration, hình–lời, Style Bible (ghim hash phiên bản).\n7. Đầu vào thiếu: phân loại BLOCKING / DEFAULTABLE / DEGRADE và giao thức hỏi.\nĐầu ra: 07_execution_control.md, 07_quality_gates.md, 07_approval_matrix.md, 07_revision_strategy.md (+ schema gate_result, job_state, approval_record, revision_record, đã kiểm ví dụ dương/âm).\nTiêu chí hoàn thành Step 7: không phải đoán — module nào làm gì, nhận/trả gì, khi nào chạy, khi nào cần duyệt, khi nào dừng, lỗi xử lý ra sao. Dừng và báo cáo."
+  },
+  {
+   "id": "B04",
+   "track": "B",
+   "title": "Triển khai Skill & kiểm thử",
+   "file": "B_skill_design/B04_trien_khai_skill_kiem_thu.md",
+   "variables": [
+    "PROJECT_DIR",
+    "SKILL_DIR",
+    "CPU_POLICY"
+   ],
+   "prev": "B03",
+   "next": "C00",
+   "gate": null,
+   "body": "BƯỚC 8.1 — TRIỂN KHAI AI SKILL\n\n1. Kiểm tra môi trường THẬT (không giả định): nền tảng chạy Skill, cấu trúc thư mục, công cụ (python, gói, ffmpeg/ffprobe, TTS, mô hình), đọc/ghi tệp, khả năng gọi công cụ sản xuất video, dependency. Báo bảng \"có/không\".\n2. Cấu trúc Skill, TÁCH hướng dẫn khỏi dữ liệu: SKILL.md; hướng dẫn từng module; registry (rule + tham số + finding ID); references (Style Bible); schemas/templates/examples; qa; config (DAG, gate, phê duyệt, mã lỗi); scripts (CLI, orchestrator, validators); tests.\n3. Triển khai từng module theo dependency map; mỗi module có: mục tiêu, input, output, quy trình, validation, error handling, ví dụ.\n4. Orchestration: truyền dữ liệu đúng hợp đồng; kho artifact bất biến (version + hash); mode guard; khóa sau duyệt; stale; gate; phê duyệt gắn hash; revision.\n5. Kiểm thử độc lập TRƯỚC khi chạy cả workflow: input hợp lệ, input thiếu, input sai định dạng, output đúng schema, lỗi dependency; ca đột biến (cố ý vi phạm từng Verified Rule); chạy từ bản sao sạch (không phụ thuộc dữ liệu dự án).\n6. Truy xuất: quyết định phong cách → Rule ID → finding ID → nguồn; quyết định thiếu Rule ID bị từ chối.\n7. Chạy workflow tối thiểu từ topic đến production plan; báo cáo 08_implementation_report.md (kèm khác biệt so với thiết kế, lỗi đã gặp/sửa, giới hạn, việc chưa làm).\nKhông phụ thuộc việc đọc lại video nguồn trong mỗi lần chạy. Dừng và báo cáo."
+  },
+  {
+   "id": "B05",
+   "track": "B",
+   "title": "Nâng cấp Style Bible mà không phá Skill",
+   "file": "B_skill_design/B05_nang_cap_style_bible_ma_khong_pha_skill.md",
+   "variables": [
+    "PROJECT_DIR",
+    "SKILL_DIR"
+   ],
+   "prev": "A09",
+   "next": null,
+   "gate": null,
+   "body": "NÂNG CẤP STYLE BIBLE\n\n1. Phân loại thay đổi: PATCH (lời/độ tin cậy) / MINOR (đổi ngưỡng, thêm rule, thăng/hạ cấp UNVERIFIED↔Verified) / MAJOR (đổi định danh CORE hoặc schema).\n2. Rule ID bất biến: đổi nghĩa = ID mới + ghi supersedes; rule bỏ = deprecated, không xóa. Phiên bản Style Bible mới là tệp mới, không ghi đè.\n3. Dựng lại registry; so rule→module cũ/mới; chỉ chạy lại VALIDATOR của module bị ảnh hưởng; sinh lại nội dung chỉ khi validator fail. Job đang chạy giữ hash cũ (E-STY-003) trừ khi tôi yêu cầu nâng cấp.\n4. Chạy toàn bộ test + hồi quy trên video mẫu; không chấp nhận thay đổi làm rule đang pass chuyển thành fail mà không có lý do.\nĐầu ra: báo cáo thay đổi + registry mới + kết quả test. Dừng và hỏi tôi duyệt."
+  },
+  {
+   "id": "C00",
+   "track": "C",
+   "title": "Đề xuất & duyệt chủ đề, công cụ, nhịp duyệt",
+   "file": "C_video_production/C00_de_xuat_duyet_chu_de_cong_cu_nhip_duyet.md",
+   "variables": [
+    "PROJECT_DIR",
+    "STYLE_BIBLE_PATH",
+    "VOICE_CHOICE",
+    "VISUAL_TOOLCHAIN",
+    "APPROVAL_CADENCE",
+    "CPU_POLICY"
+   ],
+   "prev": "B04",
+   "next": "C01",
+   "gate": null,
+   "body": "CHỌN CHỦ ĐỀ MỚI (chưa sản xuất gì)\n\nĐề xuất tối thiểu 3 chủ đề, mức khác nhau: A) đơn giản, dễ thể hiện bằng hình; B) cần giải thích một hiện tượng/cơ chế; C) có cấu trúc kể chuyện phức tạp hơn (đảo chiều, tiết lộ giữa chừng...).\nMỗi chủ đề: tiêu đề, hook nghịch lý một câu, điều bị giữ lại, cơ chế/sự thật cốt lõi, rủi ro dữ kiện (có tranh cãi? cần nguồn?), cấu trúc dự kiến, thời lượng.\nKiểm tra: KHÔNG trùng chủ đề/tình huống/câu chữ với các video nguồn (so với danh sách tiêu đề trong 01_video_inventory.md); kiểm bằng chỉ mục băm 5-gram nếu có Skill.\nHỏi tôi ĐỒNG THỜI (một lần): (1) duyệt chủ đề; (2) cách tạo giọng: {{VOICE_CHOICE}} (tôi chọn; bạn chỉ liệt kê cái máy thực sự có, đã dò); (3) cách tạo hình: {{VISUAL_TOOLCHAIN}} (nêu rõ chất lượng sẽ đơn giản hơn kênh gốc nếu dựng bằng mã); (4) nhịp duyệt {{APPROVAL_CADENCE}}.\nChưa làm gì khác cho tới khi tôi trả lời. {{CPU_POLICY}}."
+  },
+  {
+   "id": "C01",
+   "track": "C",
+   "title": "Topic research",
+   "file": "C_video_production/C01_topic_research.md",
+   "variables": [
+    "TOPIC",
+    "LEVEL",
+    "TARGET_DURATION",
+    "CONTENT_LANGUAGE",
+    "JOB_ID",
+    "SKILL_DIR"
+   ],
+   "prev": "C00",
+   "next": "C02",
+   "gate": null,
+   "body": "TOPIC RESEARCH cho: {{TOPIC}} (mức {{LEVEL}}, ngôn ngữ {{CONTENT_LANGUAGE}}, thời lượng {{TARGET_DURATION}}).\n1. Tìm nguồn (tìm kiếm web, chế độ thường); GHI LẠI nguồn nhưng KHÔNG chép văn bản. Chưa mở toàn văn thì nói rõ.\n2. Xác định: unusual_element (hành động/khẳng định bất thường), core_mechanism (cơ chế thật), withheld_info (điều bị giữ lại đến sau).\n3. Sổ dữ kiện (fact ledger): mỗi dữ kiện một dòng; verification = sourced_unverified (có nguồn nhưng chưa ai xác minh) | unverified | verified_by_human (CHỈ khi tôi nói đã xác minh) | disputed (có tranh cãi — sẽ làm hỏng gate script, nên viết \"Legend says\" và ghi sourced_unverified kèm lưu ý).\n4. Chủ đề có tranh cãi lịch sử: nêu rõ mức nghi ngờ, kể kiểu \"truyền thuyết\", kết bằng điều chưa chắc chắn.\n5. Quyền (rights) từng mục: origin + license_status (cleared/pending/unknown/blocked) — KHÔNG tự điền cleared.\n6. Ghi chú nghiên cứu: nguồn, khác biệt giữa các nguồn, cái tôi cần tự xác minh.\nĐầu ra: research\\research_notes.md + topic_brief (payload JSON). Nếu có Skill Rich Clips tại {{SKILL_DIR}}: dùng `python scripts/rc_cli.py` (init/submit/gate/approve/…); đọc modules/Mxx_*.md tương ứng; mọi quyết định phong cách kèm Rule ID (--decisions)."
+  },
+  {
+   "id": "C02",
+   "track": "C",
+   "title": "Topic validation (Gate 1)",
+   "file": "C_video_production/C02_topic_validation_gate_1.md",
+   "variables": [
+    "JOB_ID"
+   ],
+   "prev": "C01",
+   "next": "C03",
+   "gate": "Gate 1",
+   "body": "TOPIC VALIDATION (GATE-1)\nChạy kiểm: có IN-01/ý tưởng; có unusual_element + core_mechanism + withheld_info; format 1080x1920 @30; thời lượng nằm trong khoảng 39–67 s (lệch phải có lý do); fact ledger hợp lệ; quyền không blocked (pending/unknown → cảnh báo, phải làm rõ trước khi render); ngôn ngữ khác tiếng Anh → cờ \"số liệu chưa hiệu chuẩn\".\nKết quả gate: PASS / FAIL / PASS WITH LIMITATIONS theo chính sách mức nghiêm trọng (Blocker luôn FAIL; Major cần tôi chấp nhận).\nGói duyệt HA-01: tóm tắt topic, fact cần tôi xác minh, quyền, hạn chế cần chấp nhận, AI KHÔNG đánh giá được gì (độ cuốn hút). Chờ tôi trả lời — không tự duyệt."
+  },
+  {
+   "id": "C03",
+   "track": "C",
+   "title": "Story structure selection (Gate 2)",
+   "file": "C_video_production/C03_story_structure_selection_gate_2.md",
+   "variables": [
+    "LEVEL",
+    "JOB_ID",
+    "SKILL_DIR"
+   ],
+   "prev": "C02",
+   "next": "C04",
+   "gate": "Gate 2",
+   "body": "STORY STRUCTURE\nChọn và GIẢI THÍCH (rationale) + nêu phương án đã loại:\n- Hook: unusual_action | paradox_claim | conditional | challenge; câu đầu không chào hỏi, có yếu tố bất thường (STY-CORE-001); withheld_info_ref trỏ về fact trong sổ.\n- Cấu trúc: five_phase (mặc định: hook / bối cảnh / leo thang / tiết lộ / kết, tỷ trọng tham chiếu ≈ 8/18/38/27/9%); explainer_short (giải thích ngắn, bỏ pha leo thang); biến thể OPTIONAL (mid_reveal, implicit_reveal, escalation_chain...) PHẢI khai báo.\n- Tiết lộ: lời/hình/hỗn hợp; sớm/giữa/muộn. Kết: giải thích đóng / đảo chiều / cao trào hình / câu hỏi. KHÔNG CTA (STY-CORE-003).\n- Ngân sách pha: share từng pha (tổng 1 ± 0,01), mục tiêu giây + số từ.\nLưu ý: không có quy tắc chọn cấu trúc theo chủ đề (rule Unverified STY-UNV-001) — đây là quyết định của tôi; bạn chỉ đề xuất.\nĐầu ra: story_plan. Chạy GATE-2; gói duyệt HA-02. Nếu có Skill Rich Clips tại {{SKILL_DIR}}: dùng `python scripts/rc_cli.py` (init/submit/gate/approve/…); đọc modules/Mxx_*.md tương ứng; mọi quyết định phong cách kèm Rule ID (--decisions)."
+  },
+  {
+   "id": "C04",
+   "track": "C",
+   "title": "Script generation",
+   "file": "C_video_production/C04_script_generation.md",
+   "variables": [
+    "TOPIC",
+    "TARGET_DURATION",
+    "JOB_ID",
+    "SKILL_DIR"
+   ],
+   "prev": "C03",
+   "next": "C05",
+   "gate": null,
+   "body": "SCRIPT GENERATION cho: {{TOPIC}}\nViết MỚI hoàn toàn (không dùng lại câu/tình huống của video nguồn).\n- Từng câu có id (S01…), phase, text, word_count, fact_refs, visual_anchors (kind: object|action|text_in_scene|character + term). Mỗi câu nêu vật/hành động then chốt phải có anchor để sau này có hình minh họa.\n- Mật độ lời ≈ thời lượng × 3,4–4,2 từ/s (tham chiếu 3,72); câu trung bình ≈ 9–20 từ; nhịp ngắn–dài xen kẽ.\n- Câu đầu: nghịch lý/hành động bất thường, KHÔNG chào hỏi; thông tin bị giữ lại được trả lời TRƯỚC câu cuối; reveal rõ (ví dụ mở bằng \"You see,\" ở khoảng 50–85% thời lượng — chỉ là gợi ý); KHÔNG CTA.\n- Chủ đề có tranh cãi: \"Legend says…\" và nói rõ nghi ngờ trong script.\n- Không khẳng định điều chưa có nguồn; fact chưa xác minh giữ nhãn.\nĐầu ra: script (payload JSON). Tự đếm từ, ước tính thời lượng, chạy quét CTA/chào hỏi/trùng 5-gram với nguồn trước khi nộp. Nếu có Skill Rich Clips tại {{SKILL_DIR}}: dùng `python scripts/rc_cli.py` (init/submit/gate/approve/…); đọc modules/Mxx_*.md tương ứng; mọi quyết định phong cách kèm Rule ID (--decisions)."
+  },
+  {
+   "id": "C05",
+   "track": "C",
+   "title": "Script review (Gate 3)",
+   "file": "C_video_production/C05_script_review_gate_3.md",
+   "variables": [
+    "JOB_ID"
+   ],
+   "prev": "C04",
+   "next": "C06",
+   "gate": "Gate 3",
+   "body": "SCRIPT REVIEW (GATE-3)\n1. Chạy validator: hook không chào hỏi; không CTA (quét lại, không tin tự khai báo); withheld trả lời trước câu cuối; mật độ lời; câu trung bình; trùng nguồn (5-gram); fact_refs thuộc sổ; anchor mỗi câu.\n2. Tự đọc lại như người xem: curiosity gap có thật không? reveal có đủ rõ không? câu nào thừa? (ghi nhận xét, KHÔNG tự sửa nội dung đã chạy validator mà không nộp lại).\n3. Gói duyệt HA-03: script đầy đủ + fact cần xác minh (T-08) + bản quyền (T-09) + giọng văn. Fact chưa xác minh = hạn chế Major, cần tôi chấp nhận rõ ràng.\nKhông tự duyệt. Nếu tôi yêu cầu sửa: dùng revision (xem C17), đừng tạo script song song."
+  },
+  {
+   "id": "C06",
+   "track": "C",
+   "title": "Voice-over (Gate 4)",
+   "file": "C_video_production/C06_voice_over_gate_4.md",
+   "variables": [
+    "VOICE_CHOICE",
+    "CPU_POLICY",
+    "ASR_MODEL",
+    "JOB_ID"
+   ],
+   "prev": "C05",
+   "next": "C07",
+   "gate": "Gate 4",
+   "body": "VOICE-OVER\nCông cụ do tôi chọn: {{VOICE_CHOICE}}. Dò công cụ thật (env_check); không giả định. Hỏi trước khi tải mô hình ({{ASR_MODEL}}).\n1. voice_spec: targets lấy từ registry (từ/s 3,4–4,2; ngắt nghỉ giữa câu ≲ 0,25 s; âm lượng TB −19…−16 dB, đỉnh ≤ −1,7 dB), sentence_beats, và danh sách \"KHÔNG quy định\" (giới tính, accent, cảm xúc, người/máy, nhạc, SFX, ambience).\n2. Tạo audio: chọn tốc độ giọng bằng cách TỔNG HỢP THỬ rồi đo từ/s tổng (kể cả ngắt nghỉ) gần 3,8; từng câu một; cắt lặng đầu/cuối; ghép với ngắt nghỉ cố định (~0,17 s); chuẩn hóa âm lượng (gain + limiter) rồi ĐO LẠI trên tệp (volumedetect).\n3. Căn chỉnh từ: ASR từng từ rồi khớp chuỗi với từ của script, nội suy từ không khớp (method asr_segments — ghi rõ KHÔNG phải forced alignment); không dùng sự kiện word-boundary của SAPI (không khớp audio).\n4. Ghi quyền giọng pending cho tới khi tôi xác nhận.\n5. AI không nghe được: gói HA-04 kèm ĐƯỜNG DẪN FILE AUDIO để tôi nghe + số đo + hạn chế cần chấp nhận (căn chỉnh ASR, quyền giọng)."
+  },
+  {
+   "id": "C07",
+   "track": "C",
+   "title": "Narrative beat analysis",
+   "file": "C_video_production/C07_narrative_beat_analysis.md",
+   "variables": [
+    "JOB_ID"
+   ],
+   "prev": "C05",
+   "next": "C08",
+   "gate": null,
+   "body": "NARRATIVE BEAT ANALYSIS\nNhóm câu thành beat (mỗi beat một mục đích: nêu tình huống, leo thang, đổi hướng, tiết lộ, hệ quả, kết). Mỗi beat: id, sentence_ids, phase, key_terms, withholds (fact bị giữ lại), answers (fact được trả lời). Beat chia MỌI câu đúng một lần; beat chứa câu trả lời của withheld_info phải có answers. Kiểm: thông tin bị giữ lại luôn được trả lời trước câu cuối. Đầu ra nằm trong narrative_timeline (xem C08)."
+  },
+  {
+   "id": "C08",
+   "track": "C",
+   "title": "Timeline generation (Gate 5)",
+   "file": "C_video_production/C08_timeline_generation_gate_5.md",
+   "variables": [
+    "JOB_ID"
+   ],
+   "prev": "C07",
+   "next": "C09",
+   "gate": "Gate 5",
+   "body": "TIMELINE GENERATION\n- Provisional: ước lượng thời lượng câu = số từ ÷ tốc độ (HIỆU CHUẨN bằng lần tổng hợp thử nếu đã có công cụ giọng; hằng số 3,8 từ/s đã lệch 0,8–2,8 s trong pilot) + ngắt nghỉ; phase phủ [0, tổng] liền mạch; beat từ C07.\n- Aligned: dùng sentence_timings đo được; tính max_shift_vs_provisional so với VERSION 1 (provisional), không so với bản aligned cũ.\n- Sau khi nộp aligned: các artifact kế hoạch (hình, camera) bị stale → chạy kiểm lại (revalidate); lệch > 0,5 s → lập lại kế hoạch hình + camera trên timing thật bằng revision (xem C17), và sinh lại av_map TRONG revision.\n- GATE-5 (tự động): pha phủ kín không chồng; câu đủ & đúng thứ tự; timing_source=alignment; script–audio khớp từng từ (CC-03); tổng thời lượng trong 39–67 s."
+  },
+  {
+   "id": "C09",
+   "track": "C",
+   "title": "Visual beat planning",
+   "file": "C_video_production/C09_visual_beat_planning.md",
+   "variables": [
+    "JOB_ID",
+    "SKILL_DIR"
+   ],
+   "prev": "C08",
+   "next": "C10",
+   "gate": null,
+   "body": "VISUAL BEAT PLANNING\nMỗi beat ≥1 cảnh: location_id/characters/props phải có trong design_spec; shot_size dùng đủ face_close, object_close, wide (xen kẽ); mỗi visual_anchor → một mục illustrates {term, sentence_id, target_time_s trong beat ± 1 s}; tỷ lệ anchor có hình ≥ 90%; khung đầu có nhân vật hoặc đạo cụ gây tò mò và THAY ĐỔI khung ≤ 5 s (mục tiêu ≈ 3 s); thông tin quan trọng có chữ trong cảnh. Không minh họa được → script_feedback (tối đa 2 vòng về C04, qua revision). Cảnh sơ đồ phẳng khai báo graphic_scene.\nKiểm 9 câu hỏi (mục Hình minh họa đúng lời?) bằng illustration_map. Nếu có Skill Rich Clips tại {{SKILL_DIR}}: dùng `python scripts/rc_cli.py` (init/submit/gate/approve/…); đọc modules/Mxx_*.md tương ứng; mọi quyết định phong cách kèm Rule ID (--decisions)."
+  },
+  {
+   "id": "C10",
+   "track": "C",
+   "title": "Character & environment planning",
+   "file": "C_video_production/C10_character_environment_planning.md",
+   "variables": [
+    "VISUAL_TOOLCHAIN",
+    "JOB_ID",
+    "SKILL_DIR"
+   ],
+   "prev": "C05",
+   "next": "C09",
+   "gate": "Gate 6",
+   "body": "CHARACTER & ENVIRONMENT PLANNING\nNhân vật (mọi nhân vật): hình 2D ĐẦU TRỨNG, viền ĐEN DÀY, tay chân nét mảnh, tay tròn nhỏ; đầu là phần lớn nhất; mặt ghép từ phần tử RỜI (mắt, mày, miệng); bộ biểu cảm lặp lại (half_lidded, wide_eyes, toothy_grin, furrowed_or_gritted); vai trò phân biệt bằng TRANG PHỤC/phụ kiện, KHÔNG bằng hình đầu; màu áo tương phản nền; cùng một thiết kế ở mọi cảnh.\nMôi trường: chọn đúng MỘT tier và khai báo (a 3D chi tiết / b stylized / c toon phẳng / d đồ họa nhiều lớp); mỗi location ≥2 lớp + ≥1 kỹ thuật chiều sâu (phối cảnh, tiền cảnh mờ, hậu cảnh mờ, chồng lớp) trừ cảnh đồ họa; logic màu/thời điểm; đạo cụ trung tâm ≥2 góc.\nKHÔNG đặt: tỷ lệ số đầu/thân, độ dày viền px, bóng đổ (UNVERIFIED). Mọi asset có provenance + license_status. Với công cụ {{VISUAL_TOOLCHAIN}}: nếu dựng bằng mã, nói rõ chất lượng đơn giản hơn kênh gốc. Đầu ra: design_spec + (khi sản xuất) tệp asset. Nếu có Skill Rich Clips tại {{SKILL_DIR}}: dùng `python scripts/rc_cli.py` (init/submit/gate/approve/…); đọc modules/Mxx_*.md tương ứng; mọi quyết định phong cách kèm Rule ID (--decisions)."
+  },
+  {
+   "id": "C11",
+   "track": "C",
+   "title": "Camera/animation planning",
+   "file": "C_video_production/C11_camera_animation_planning.md",
+   "variables": [
+    "JOB_ID"
+   ],
+   "prev": "C09",
+   "next": "C12",
+   "gate": "Gate 6",
+   "body": "CAMERA / ANIMATION PLANNING\n- Camera: tên hiệu ứng nhìn thấy (push_in, pull_out, drift_horizontal, drift_vertical, hold); KHÔNG dùng pan/tilt/dolly/orbit; mỗi chuyển động có purpose; khung gần như luôn chuyển động.\n- Chuyển cảnh: mặc định cross-dissolve ≥ 5 frame (đã dùng 8), overlay hoặc đẩy camera; cắt cứng ≤ 2/phút trừ khi khai báo biến thể.\n- Hoạt hình nhân vật/vật thể: chỉ ở dạng THỬ NGHIỆM có đánh dấu (experimental_used); KHÔNG đặc tả easing/anticipation/follow-through (UNVERIFIED).\n- stats kèm định nghĩa cách đếm sự kiện đổi hình (không trộn định nghĩa).\nKiểm câu hỏi \"camera và animation có phục vụ nội dung không?\": mỗi move có mục đích trả lời được."
+  },
+  {
+   "id": "C12",
+   "track": "C",
+   "title": "Caption planning",
+   "file": "C_video_production/C12_caption_planning.md",
+   "variables": [
+    "JOB_ID"
+   ],
+   "prev": "C08",
+   "next": "C13",
+   "gate": "Gate 6",
+   "body": "CAPTION PLANNING\n- Văn bản = ĐÚNG từ của script (text_source script_exact). Nhóm 1–2 từ (tối đa 4; ≥85% nhóm ≤2 từ; trung bình 1,4–2,0 từ/nhóm).\n- Nhịp 1,8–2,8 nhóm/s; giữ trung vị 0,30–0,45 s: thử nhiều ngưỡng độ dài từ (từ dài đứng riêng, từ ngắn ghép đôi) và chọn ngưỡng đạt khoảng này.\n- Nhóm đầu/cuối mỗi câu GẮN vào ranh giới câu đã đo để không có lời nào thiếu caption (≤ 0,1%).\n- Kiểu cố định cả video: trắng, viền đen dày, bóng nhẹ, căn giữa, tâm dọc ≈ 70% chiều cao; không tô màu từ khóa; không đổi kiểu ở hook/reveal. Font/cỡ/viền theo px chỉ là cài đặt thử nghiệm (UNVERIFIED).\n- Ranh giới câu của caption khớp chỗ giọng nghỉ ±0,15 s.\nKiểm câu hỏi \"caption có dễ đọc không?\": xem contact sheet có caption thật; sau render đo độ phủ caption bằng pixel."
+  },
+  {
+   "id": "C13",
+   "track": "C",
+   "title": "Audio-Visual integration (Gate 7)",
+   "file": "C_video_production/C13_audio_visual_integration_gate_7.md",
+   "variables": [
+    "JOB_ID"
+   ],
+   "prev": "C12",
+   "next": "C14",
+   "gate": "Gate 7",
+   "body": "AUDIO-VISUAL INTEGRATION\n1. illustration_map: với mỗi anchor — spoken_at (từ aligned), shown_at, offset, within_tolerance (±1 s; quan sát ±0,5 s). CHỈ cộng độ lệch provisional→aligned khi hành động là auto_shift; nếu đã lập lại kế hoạch trên timing thật thì KHÔNG cộng lần hai (lỗi đã gặp).\n2. retiming: lệch ≤ 0,5 s → auto_shift; lớn hơn → replan_visual/replan_camera (đã làm qua revision).\n3. transition_placement: ghi khoảng cách tới ranh giới câu (ưu tiên, không bắt buộc).\n4. audio_suggestions: rỗng, trừ khi tôi yêu cầu (basis user_request). Không đề xuất nhạc/SFX/ambience.\n5. QA pre_render_gate; GATE-7: kiểm lại mọi V01–V10 trên kế hoạch hợp nhất; quyền không unknown/blocked; công cụ có trạng thái thật.\nGói duyệt HA-06: storyboard, camera, caption, production plan (công cụ, chi phí), tỷ lệ minh họa."
+  },
+  {
+   "id": "C14",
+   "track": "C",
+   "title": "Production (asset)",
+   "file": "C_video_production/C14_production_asset.md",
+   "variables": [
+    "VISUAL_TOOLCHAIN",
+    "CPU_POLICY",
+    "JOB_ID"
+   ],
+   "prev": "C13",
+   "next": "C15",
+   "gate": null,
+   "body": "PRODUCTION (ASSET) với {{VISUAL_TOOLCHAIN}}\n1. production_plan: mọi tác vụ có automation (FULLY_AUTOMATED / AI_ASSISTED / HUMAN_APPROVAL_REQUIRED / MANUAL) và tool_status THẬT; công cụ chưa có → MANUAL hoặc blocked_by_tools.\n2. Tạo asset theo assets_needed (nhân vật với đủ biểu cảm, nền từng location, prop trung tâm nhiều góc); lưu tệp + sha256 + design_ref; provenance + license_status.\n3. consistency_checks cho mọi nhân vật (render lặp / so nhiều khung); đây chỉ chứng minh cùng một đặc tả — nhất quán thị giác vẫn cần tôi xem.\n4. Sinh lại tối đa 2 lần/asset; hơn nữa → hỏi tôi.\n5. Asset chỉ chuyển sang approved SAU HA-05.\n{{CPU_POLICY}}."
+  },
+  {
+   "id": "C15",
+   "track": "C",
+   "title": "Render (Gate 8)",
+   "file": "C_video_production/C15_render_gate_8.md",
+   "variables": [
+    "CPU_POLICY",
+    "JOB_ID"
+   ],
+   "prev": "C14",
+   "next": "C16",
+   "gate": "Gate 8",
+   "body": "RENDER\nĐiều kiện: GATE-7 hiệu lực (HA-06); asset approved + cleared. KHÔNG render sớm hơn.\n1. Dựng cảnh theo timeline THẬT; cross-dissolve đã khai báo; caption burn-in; audio đã chuẩn hóa.\n2. Encode: 1080x1920, 30 fps CFR, AAC stereo 44,1 kHz (ffmpeg libx264, -fps_mode cfr). Chạy ưu tiên thấp, tuần tự; ghi tiến độ; ước lượng ≈ 0,3 s/frame ở độ phân giải này.\n3. Sau render: ffprobe + volumedetect trên TỆP; render_report; GATE-8 (định dạng, thời lượng ±1 frame, âm lượng, stage ok).\n4. Nếu bị dừng giữa chừng: XÓA tệp dở, không nộp render_report.\n5. Gói duyệt HA-07: đường dẫn rough cut + số đo; mục cần tôi xem (caption có bị cắt không, lỗi hình, nhịp)."
+  },
+  {
+   "id": "C16",
+   "track": "C",
+   "title": "Final QA (Gate 9)",
+   "file": "C_video_production/C16_final_qa_gate_9.md",
+   "variables": [
+    "JOB_ID"
+   ],
+   "prev": "C15",
+   "next": "C17",
+   "gate": "Gate 9",
+   "body": "FINAL QA\n1. Đo trên VIDEO đã render: định dạng; âm lượng; từ/s; độ phủ caption trong lúc có lời (đo pixel vùng caption); 12 khung mẫu; tỷ lệ cửa sổ 0,5 s đứng yên.\n2. qa_report (post_render): QA-IDENT-01…05 (nhân vật đầu trứng viền đen; không gian nhiều lớp; caption đúng định dạng; hook nghịch lý không CTA; voice liên tục đều); mọi Verified Rule có kết quả hoặc not_applicable kèm lý do; skipped_unverified liệt kê TẤT CẢ rule Unverified (không chấm); defects có severity + route_to_module.\n3. Chín câu hỏi kiểm tra trong sản xuất (xem D_checklists/D02): ghi rõ câu nào đã kiểm tự động, câu nào cần tôi.\n4. decision: pass CHỈ khi không còn blocker/major và mọi mục cần người đã xử lý; nếu có ngoại lệ được chấp nhận → \"đạt có hạn chế\" + danh sách.\n5. Gói HA-08/09: qa_report, sổ hạn chế, video. Quyết định xuất bản nằm ngoài Skill."
+  },
+  {
+   "id": "C17",
+   "track": "C",
+   "title": "Revision handling",
+   "file": "C_video_production/C17_revision_handling.md",
+   "variables": [
+    "REVISION_ID",
+    "JOB_ID"
+   ],
+   "prev": "C16",
+   "next": null,
+   "gate": null,
+   "body": "REVISION {{REVISION_ID}}\n1. Xác định module gây lỗi: chạy lại validator từ upstream xa nhất; module xa nhất còn fail là gốc; nếu mọi upstream hợp lệ nhưng đầu vào đổi sau khi tạo → lỗi ở upstream đã đổi (stale), không phải module hiện tại.\n2. Dữ liệu bị ảnh hưởng: bao đóng phụ thuộc, thu hẹp theo phần tử (câu/cảnh/shot/nhóm caption/asset). Thời lượng đổi → chỉ tính lại thời gian, không sinh lại nội dung trừ khi lệch > ngưỡng.\n3. Tạo revision (trigger, root, changed, rerun_plan: regenerate / incremental / revalidate_only / skip_unaffected, approvals_invalidated) và HIỂN THỊ kế hoạch cho tôi nếu ảnh hưởng ≥3 module.\n4. Sửa ở nguồn (artifact đã khóa chỉ ghi qua revision); sinh lại av_map TRONG revision nếu M11 bị stale.\n5. Kiểm lại phụ thuộc theo thứ tự: validator trước — pass thì carry-forward (phê duyệt giữ nguyên nếu hash phần được duyệt không đổi), fail thì sinh lại.\n6. Đánh giá lại gate bị ảnh hưởng; gửi duyệt lại HA bị mất hiệu lực; đóng revision khi không còn stale/invalid. Quá 3 vòng QA → dừng và hỏi tôi."
+  },
+  {
+   "id": "C18",
+   "track": "C",
+   "title": "Gói duyệt theo đợt (3 đợt/pilot)",
+   "file": "C_video_production/C18_goi_duyet_theo_dot_3_dot_pilot.md",
+   "variables": [
+    "APPROVAL_CADENCE",
+    "PROJECT_DIR"
+   ],
+   "prev": "C16",
+   "next": null,
+   "gate": null,
+   "body": "GÓI DUYỆT — chọn mẫu theo đợt\n\nĐỢT 1 (HA-01..03): topic brief; cấu trúc + rationale + ngân sách pha; SCRIPT đầy đủ dạng bảng (id | pha | câu | fact); ghi chú nghiên cứu + nguồn; fact cần tôi xác minh; quyền cần xác nhận; hạn chế đề nghị chấp nhận; AI không đánh giá được (độ cuốn hút, tính đúng).\nĐỢT 2 (HA-04..06): FILE AUDIO để nghe (vo.wav + từng câu) + số đo (thời lượng, từ/s, âm lượng TB/đỉnh, ngắt nghỉ) + phương pháp căn chỉnh và độ khớp; bảng nhân vật/nền; contact sheet TẤT CẢ cảnh có caption thật; storyboard (cảnh | câu | cỡ cảnh | camera | nhân vật); thống kê caption; lệch timeline và revision đã làm; QA pre-render; giới hạn hình ảnh đã biết; hạn chế cần chấp nhận (căn chỉnh ASR, quyền giọng).\nĐỢT 3 (HA-07..09): rough cut MP4 + số đo trên video; QA-IDENT; defect; sổ hạn chế; chín câu hỏi kiểm tra.\nMỗi gói có CÂU QUYẾT ĐỊNH MỘT DÒNG và lựa chọn Duyệt / Cần sửa. Chỉ ghi approval sau khi tôi trả lời; \"Duyệt cả 3\" chỉ có hiệu lực cho các HA nêu trong câu hỏi."
+  },
+  {
+   "id": "C19",
+   "track": "C",
+   "title": "Một prompt chạy cả video",
+   "file": "C_video_production/C19_mot_prompt_chay_ca_video.md",
+   "variables": [
+    "TOPIC",
+    "LEVEL",
+    "TARGET_DURATION",
+    "VOICE_CHOICE",
+    "VISUAL_TOOLCHAIN",
+    "APPROVAL_CADENCE",
+    "SKILL_DIR",
+    "PROJECT_DIR",
+    "JOB_ID"
+   ],
+   "prev": "C00",
+   "next": null,
+   "gate": null,
+   "body": "Hãy dùng Skill Rich Clips ({{SKILL_DIR}}) để tạo video mới.\nChủ đề: {{TOPIC}} (mức {{LEVEL}}); thời lượng {{TARGET_DURATION}}; giọng: {{VOICE_CHOICE}}; hình: {{VISUAL_TOOLCHAIN}}; nhịp duyệt: {{APPROVAL_CADENCE}}.\nCách làm: đọc SKILL.md và workflow/orchestration.md; chạy env_check; init job {{JOB_ID}} ở thư mục {{PROJECT_DIR}}\\pilots; làm lần lượt C01→C16 (modules/Mxx_*.md); mỗi artifact nộp qua rc_cli submit kèm --decisions (Rule ID); chạy gate; DỪNG ở mỗi gói duyệt, nộp gói theo C18 và CHỜ tôi trả lời; chỉ ghi approve sau câu trả lời của tôi. Không render trước HA-06; QA chính thức sau HA-07; lỗi → revision (C17). Tuân thủ 01_MASTER_RULES. Cuối cùng viết báo cáo: đã làm / chưa làm / chưa kiểm / hạn chế / việc tiếp theo."
+  }
+ ]
+}

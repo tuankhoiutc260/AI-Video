@@ -12,6 +12,7 @@ rich-clips-prompts/
 ├─ D_checklists/                D01 preflight · D02 chín câu hỏi · D03 chín cổng · D04 QA-IDENT & hoàn thành · D05 tái sử dụng · D06 bài học
 ├─ E_examples/                  biến thật, ví dụ pilot A, kịch bản trao đổi
 ├─ tools/                       render_prompt.py · validate_pack.py · test_pack.py · values.example.json · builder/
+│   └─ round-head-characters/   skill vẽ nhân vật "đầu tròn, thân hạt đậu" (SVG) · người · động vật · anime
 └─ index.json                   chỉ mục máy đọc (34 prompt, biến, liên kết)
 ```
 

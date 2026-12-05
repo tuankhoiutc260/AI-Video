@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Ví dụ mở rộng linh kiện</title>
+<style>body{margin:0;background:#E9E2D6;font-family:"Segoe UI",system-ui,sans-serif}svg{display:block;width:100%;height:auto}</style>
+</head>
+<body>
+<svg id="sheet" xmlns="http://www.w3.org/2000/svg"></svg>
+<script type="module">
+import { HAIR, ACCESSORY, EMOTIONS, shape, ink, inkC, lg, ell, mirror } from '../kit.js';
+import { ANIMALS } from './animals.js';
+import { renderSheet } from '../sheet.js';
+
+// Linh kiện mới đăng ký vào thư viện (giống parts.js của một dự án)
+HAIR.afro = (h, cl, c) => {
+  const d = 'M-52,6 C-66,-20 -52,-70 0,-72 C52,-70 66,-20 52,6 C40,-12 20,-16 0,-14 C-20,-16 -40,-12 -52,6Z';
+  return { back: '', front: `<path d="${d}" fill="${lg(h.c1, h.c2)}"/>` +
+    [[-30, -40], [-10, -55], [15, -50], [35, -30], [-40, -15], [25, -20]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="none" stroke="${h.c3}" stroke-width="1"/>`).join('') +
+    ink('M-30,-56 Q0,-68 28,-56', 3, {color: h.hl, op: .5}) + inkC(d, 2.3) };
+};
+ACCESSORY.earring = (c, F, o) => { const e = shape(ell(-c.head.rx + 2, 22, 2.5, 2.5), o.color || '#F2C230', .8); return e + mirror(e); };
+EMOTIONS.tinh_nghich = {label: 'Tinh nghịch', brow: [[0, 1], [-4, -3]], eye: ['dot', 'happy'], mouth: 'smirk', fx: ['sparkle']};
+
+renderSheet(document.getElementById('sheet'), {
+  title: 'VÍ DỤ MỞ RỘNG', subtitle: 'HAIR.afro · ACCESSORY.earring · EMOTIONS.tinh_nghich · động vật dùng c.animal',
+  moods: ['binh_thuong', 'tinh_nghich', 'ngac_nhien', 'buon', 'tuc_gian', 'phan_khich'],
+  characters: [
+    { name: 'KEZIA', desc: 'Ca sĩ · 24 tuổi · tự tin', head: {rx: 43, ry: 43, jaw: .9, fill: '#8D5A3B'},
+      face: {ex: 14, ey: 9, erx: 3.3, ery: 5, my: 25, by: -4, blush: .5, lash: 1},
+      hair: {preset: 'afro', c1: '#3A2A22', c2: '#15100C', c3: '#5A4436', hl: '#8C6E5A'}, accessories: [{kind: 'earring'}],
+      outfit: {preset: 'plain', shirt: ['#E8556B', '#B83246']}, pose: 'hip', legs: {pants: '#2C2C38'},
+      shoes: {style: 'plain', c: ['#F2C230', '#C99A12'], sole: '#3A2A10'} },
+    ANIMALS[0]
+  ]
+});
+</script>
+</body>
+</html>

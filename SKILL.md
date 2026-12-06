@@ -1,6 +1,6 @@
 ---
 name: bo-skill-video-ai
-description: Bộ skill dùng chung cho video AI ngắn gồm (A) phân tích một kênh và dựng Style Bible có bằng chứng, (B) thiết kế và xây AI Skill, (C) sản xuất video mới qua 16 bước có cổng chất lượng và phê duyệt, (D) checklist, và (G) dựng video nhân vật 2D trong cảnh 3D bằng Three.js/PixiJS/Babylon.js/Remotion/FFmpeg hoặc Blender cho máy yếu. Dùng khi lặp lại quy trình cho kênh/video khác hoặc cần dựng cảnh 2D-trong-3D; không chứa thiết kế nhân vật riêng.
+description: Bộ skill dùng chung cho video AI ngắn gồm (A) phân tích một kênh và dựng Style Bible có bằng chứng, (B) thiết kế và xây AI Skill, (C) sản xuất video mới qua 16 bước có cổng chất lượng và phê duyệt, (D) checklist, và (G) dựng video nhân vật 2D trong cảnh 3D bằng Three.js/PixiJS/Babylon.js/Remotion/FFmpeg hoặc Blender cho máy yếu. (H) công thức phong cách nhân vật và bối cảnh. Dùng khi lặp lại quy trình cho kênh/video khác hoặc cần dựng cảnh 2D-trong-3D; không chứa thiết kế nhân vật riêng.
 ---
 
 # Bộ Skill Video AI — dùng chung
@@ -29,6 +29,7 @@ python tools/render_prompt.py C04 --set TOPIC="Why airplane windows have a tiny 
 | Làm video mới — từng bước | C00 → C01 … C16 (C17 khi có lỗi/đổi ý; C18 mỗi đợt duyệt) |
 | Chỉ kiểm một video/script có sẵn | C05 (script) / C16 (QA) |
 | Sửa lỗi sau khi đã duyệt | C17 |
+| Tạo lại phong cách nhân vật / bối cảnh của video mẫu | H00 → H01 → H02 (kèm G03) |
 | Dựng video nhân vật 2D trong cảnh 3D | G00 → G01 → G02 → G03 (G04, G05 khi cần) |
 | Người dùng chê "chi tiết không hợp lý / thiếu chiều sâu" | G03 |
 

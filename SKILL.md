@@ -1,11 +1,11 @@
 ---
-name: rich-clips-prompts
-description: Bộ prompt tái sử dụng để (A) phân tích một kênh video ngắn và dựng Style Bible có bằng chứng, (B) thiết kế và xây AI Skill từ Style Bible, (C) sản xuất video mới qua 16 bước có cổng chất lượng và phê duyệt của người dùng. Gồm luật làm việc, hệ bằng chứng, giao thức duyệt, 34 prompt sao chép được, checklist, ví dụ và công cụ điền biến. Dùng khi muốn lặp lại quy trình Rich Clips cho video/kênh khác.
+name: bo-skill-video-ai
+description: Bộ skill dùng chung cho video AI ngắn gồm (A) phân tích một kênh và dựng Style Bible có bằng chứng, (B) thiết kế và xây AI Skill, (C) sản xuất video mới qua 16 bước có cổng chất lượng và phê duyệt, (D) checklist, và (G) dựng video nhân vật 2D trong cảnh 3D bằng Three.js/PixiJS/Babylon.js/Remotion/FFmpeg hoặc Blender cho máy yếu. Dùng khi lặp lại quy trình cho kênh/video khác hoặc cần dựng cảnh 2D-trong-3D; không chứa thiết kế nhân vật riêng.
 ---
 
-# Rich Clips — Bộ Prompt
+# Bộ Skill Video AI — dùng chung
 
-Bộ này là **phiên bản prompt của toàn bộ quy trình** đã chạy ở dự án Rich Clips (Bước 1 → 8.2). Không cần Skill phần mềm để dùng; nếu có `rich-clips-suite`, các prompt nhóm C dùng công cụ của nó.
+Bộ này là **bản tổng hợp dùng chung** của quy trình làm video AI: prompt nhóm A–C, checklist nhóm D và kỹ năng dựng 2D-trong-3D nhóm G. Mọi thứ đặc thù (thiết kế nhân vật riêng, biến thật của một kênh, ví dụ pilot) đã được tách khỏi bộ này.
 
 ## Cách dùng (4 bước)
 1. **Dán luật**: `00_core/01_MASTER_RULES.md` (khối trong ``` ```) vào đầu phiên hoặc vào `CLAUDE.md`.
@@ -29,6 +29,8 @@ python tools/render_prompt.py C04 --set TOPIC="Why airplane windows have a tiny 
 | Làm video mới — từng bước | C00 → C01 … C16 (C17 khi có lỗi/đổi ý; C18 mỗi đợt duyệt) |
 | Chỉ kiểm một video/script có sẵn | C05 (script) / C16 (QA) |
 | Sửa lỗi sau khi đã duyệt | C17 |
+| Dựng video nhân vật 2D trong cảnh 3D | G00 → G01 → G02 → G03 (G04, G05 khi cần) |
+| Người dùng chê "chi tiết không hợp lý / thiếu chiều sâu" | G03 |
 
 ## Bản đồ
 

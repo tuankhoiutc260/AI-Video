@@ -6,12 +6,12 @@ Nhóm C viết cho phong cách phẳng 2D (Rich Clips: nhân vật đầu trứn
 |---|---|---|
 | C00–C08 (chủ đề, cấu trúc, kịch bản, giọng, nhịp, timeline) | toàn bộ | giữ nguyên. Kịch bản là nguồn duy nhất cho thời lượng và phụ đề |
 | C09 kế hoạch nhịp hình | mỗi nhịp có ít nhất một cảnh | mỗi câu gán **một tên cú máy** (`wide`, `detail`, `character`, `push`) và **một biểu cảm** (`neutral`, `surprised`, `happy_wave`). Không ghi toạ độ |
-| C10 nhân vật & bối cảnh | design_spec có trước | nhân vật = ảnh 2D gốc đứng sau cửa sổ (H00); bối cảnh = **tên cảnh** trong `config/canh.js` (`ga_tau`, `nha_go`…) + mô tả H01. Thông số (kích thước, ánh sáng, màu) lấy từ H01 |
+| C10 nhân vật & bối cảnh (kèm **HA-05N**, **HA-05C**) | design_spec có trước | nhân vật = ảnh 2D gốc đứng sau cửa sổ (H00); bối cảnh = **tên cảnh** trong `config/canh.js` (`ga_tau`, `nha_go`…) + mô tả H01. Thông số (kích thước, ánh sáng, màu) lấy từ H01 |
 | C11 camera & hoạt hình | | các cú máy có sẵn theo cảnh; chuyển động là nội suy giữa vị trí đầu/cuối, có rung và DOF. Cần cú mới → thêm vào `shots` của cảnh, không sửa kịch bản |
 | C12 phụ đề | văn bản = đúng từ kịch bản | trình biên dịch tự nhóm 1–2 từ và tính thời gian; kiểu chữ cố định (xem dưới) |
 | C13 tích hợp hình–tiếng | | kiểm tra bằng khung thật có phụ đề (contact sheet) |
 | C14 tạo tài nguyên | | tải asset CC0 (H02), xuất PNG nhân vật; khói Babylon (`render-smoke.mjs`) |
-| C15 render | cổng duyệt trước khi render | khung thử → duyệt → `render.mjs` đủ khung |
+| C15 render | cổng duyệt trước khi render; **cần HA-05N và HA-05C đã `approved`** | khung thử → duyệt → `render.mjs` đủ khung |
 | C16 QA cuối | | `ffprobe` đủ khung/kích thước/fps; xem lại 4 khung từ MP4 |
 
 ## Kịch bản đầu vào (JSON)

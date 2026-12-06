@@ -52,3 +52,6 @@ Bàn tay dạng "găng" có ngón cái và hai vạch ngón, cùng màu da với
 
 ## 9. Tạo nhân vật mới
 Bộ vẽ nằm ở `bo_ve_nhan_vat/`: `assets/kit.js` (kit SVG), `assets/export.html` + `scripts/export_png.py` (xuất PNG từng biểu cảm), `references/` (`kit-api.md`, `style-guide.md`, `design-recipes.md`). Quy trình: trả lời 6 câu của `design-recipes.md` → viết cấu hình nhân vật → xuất PNG cho `neutral`, `surprised`, `happy_wave` → đặt vào `assets/characters/` của dự án (xem `G_video_2d_trong_3d/ma_nguon_mau/README.md`). Các ví dụ nhân vật có sẵn (`examples/`) không nằm trong repo.
+
+## 10. Duyệt nhân vật khi tạo hình xong
+Áp dụng rule **HA-05N** (`00_nen_tang/04_giao_thuc_phe_duyet.md`): tạo hình xong ⇒ gói duyệt ⇒ người dùng `approved` ⇒ mới xuất PNG vào cảnh. Danh sách kiểm ở mục 1–6 của tệp này chính là phần AI tự kiểm.

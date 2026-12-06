@@ -20,3 +20,4 @@
 18. **Mọi thứ là hàm thuần của số khung + một tệp timeline dùng chung** cho mọi công cụ ⇒ render lại từng khung, resume được, không lệch giữa Three/Pixi/Babylon/âm thanh.
 19. **Máy yếu là mặc định**: hai mức chất lượng, rào RAM, tiến độ ghi ra tệp, một luồng, ETA + lệnh theo dõi cho tác vụ dài — xem `G04`.
 20. **Đường dẫn dài trên Windows là nguồn lỗi âm thầm** (esbuild ENOENT, `git clone`, Python `open`): dùng đường dẫn ngắn hoặc `core.longpaths`.
+21. **Duyệt hình ảnh sớm, từng lớp:** nhân vật duyệt ngay khi tạo hình xong (HA-05N), khung cảnh duyệt trước khi ghép và render đủ khung (HA-05C). Lỗi thẩm mỹ phát hiện sau khi render đủ khung tốn gấp hàng chục lần thời gian sửa.

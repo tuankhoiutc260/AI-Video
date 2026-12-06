@@ -7,10 +7,16 @@ import { renderFrames, selectComposition, openBrowser, makeCancelSignal } from '
 import { ROOT, EDGE, GL, arg, freeMB, fmt } from './common.mjs';
 import { encode } from './encode.mjs';
 import { PATHS, VIDEO } from '../config/scene.config.js';
+import { kiemDuyet } from './phe-duyet.mjs';
 
 const quality = arg('quality', 'final');
 const renderScale = Number(arg('scale', 1));
 const smoke = String(arg('smoke', '1')) === '1';
+// Approval gate: HA-05N (character) + HA-05C (scene) must be approved and up to date. --bo-qua-duyet 1 skips it (the report must then say so).
+if (String(arg('bo-qua-duyet', '0')) !== '1') {
+  const p = kiemDuyet();
+  if (p.length) { console.error('[render] blocked by approval gate:'); p.forEach((x) => console.error('  ' + x)); process.exit(3); }
+} else console.warn('[render] WARNING: approval gate skipped');
 const range = String(arg('frames', `0-${VIDEO.durationInFrames - 1}`)).split('-').map(Number);
 const framesDir = path.resolve(ROOT, arg('out', PATHS.frames));
 const progressFile = path.join(ROOT, 'render/progress.json');
@@ -22,7 +28,8 @@ const t0 = Date.now();
 const serveUrl = await bundle({ entryPoint: path.join(ROOT, 'src/remotion-compositor/index.js'), publicDir: path.join(ROOT, 'assets') });
 const chromiumOptions = { gl: GL };
 const browser = await openBrowser('chrome', { browserExecutable: EDGE, chromiumOptions, chromeMode: 'chrome-for-testing' });
-const inputProps = { quality, renderScale, smoke };
+const captions = String(arg('captions', '1')) === '1';
+const inputProps = { quality, renderScale, smoke, captions };
 const composition = await selectComposition({ serveUrl, id: 'Demo', inputProps, puppeteerInstance: browser });
 const { cancelSignal, cancel } = makeCancelSignal();
 const guard = setInterval(() => { if (freeMB() < 350) { console.error(`[render] free RAM ${freeMB()} MB - aborting to protect the machine (re-run to start again)`); cancel(); } }, 5000);

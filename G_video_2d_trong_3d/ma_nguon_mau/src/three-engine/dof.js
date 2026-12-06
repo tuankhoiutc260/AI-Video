@@ -1,5 +1,5 @@
 // Depth of field: scene -> linear HDR target (+depth texture) -> gather blur by circle of confusion -> ACES + sRGB.
-// The flat 2D character marks its pixels with alpha 0.5 so its original colours skip the filmic curve.
+// Character (flat 2D sprite) marks its pixels with alpha 0.5 so its original colours skip the filmic curve.
 import * as THREE from 'three';
 
 const VERT = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
@@ -46,7 +46,7 @@ vec3 aces(vec3 x){ x *= exposure / 0.6; const mat3 inM = mat3(0.59719,0.07600,0.
 vec3 toSrgb(vec3 c){ return mix(c * 12.92, 1.055 * pow(c, vec3(1.0/2.4)) - 0.055, step(0.0031308, c)); }
 void main(){
   vec4 s = texture2D(tColor, vUv);
-  float m = smoothstep(0.7, 0.3, s.a) * step(0.05, s.a);   // 0.5 = 2D character / untouched colours
+  float m = smoothstep(0.7, 0.3, s.a) * step(0.05, s.a);   // 0.5 = Character / untouched colours
   vec3 mapped = aces(max(s.rgb, 0.0));
   vec3 raw = clamp(s.rgb, 0.0, 1.0);
   gl_FragColor = vec4(toSrgb(mix(mapped, raw, m)), 1.0);

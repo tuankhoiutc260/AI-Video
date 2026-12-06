@@ -1,0 +1,11 @@
+{
+  "scene": "nha_go",
+  "secPerWord": 0.28,
+  "sentences": [
+    { "text": "Deep in the forest, one light never goes out.", "emotion": "neutral", "shot": "wide" },
+    { "text": "Every night, someone lights the lantern.", "emotion": "neutral", "shot": "detail" },
+    { "text": "Not for guests. Not for travelers.", "emotion": "neutral", "shot": "character" },
+    { "text": "But because he is waiting for someone.", "emotion": "surprised", "shot": "push" },
+    { "text": "And tonight, they finally came!", "emotion": "happy_wave", "shot": "push" }
+  ]
+}

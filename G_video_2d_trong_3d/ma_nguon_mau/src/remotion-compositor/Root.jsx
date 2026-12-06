@@ -12,6 +12,6 @@ export const Root = () => (
     height={VIDEO.height}
     fps={VIDEO.fps}
     durationInFrames={VIDEO.durationInFrames}
-    defaultProps={{ quality: 'final', renderScale: 1, smoke: true }}
+    defaultProps={{ quality: 'final', renderScale: 1, smoke: true, captions: true }}
   />
 );

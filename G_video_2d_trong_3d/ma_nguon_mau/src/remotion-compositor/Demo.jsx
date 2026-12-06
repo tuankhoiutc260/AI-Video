@@ -2,6 +2,7 @@ import React from 'react';
 import { AbsoluteFill, Img, Sequence, staticFile, useCurrentFrame, interpolate } from 'remotion';
 import { SHOTS, VIDEO } from '../../config/scene.config.js';
 import { Stage } from './Stage.jsx';
+import { Phude } from './Phude.jsx';
 
 // Babylon.js smoke/steam frames (pre-rendered with transparency, see scripts/render-smoke.mjs) laid over the 3D frames.
 const Smoke = () => {
@@ -24,10 +25,11 @@ const Grade = () => {
   );
 };
 
-export const Demo = ({ quality, renderScale, smoke }) => (
+export const Demo = ({ quality, renderScale, smoke, captions }) => (
   <AbsoluteFill style={{ background: '#000' }}>
     <Stage quality={quality} renderScale={renderScale} />
     {smoke ? <Smoke /> : null}
     <Grade />
+    {captions ? <Phude /> : null}
   </AbsoluteFill>
 );

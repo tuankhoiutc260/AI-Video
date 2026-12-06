@@ -65,3 +65,6 @@ Quy luật nhịp: rộng (giới thiệu) → cận cơ khí (nhịp) → cận
 
 ## 8. Thứ còn thiếu (điểm yếu đã biết)
 Cabin còn phẳng (chưa có gân, đinh tán, tay vịn, đèn), chưa có bóng tiếp xúc dưới đầu máy. Cảnh gần nên bổ sung hai thứ này trước khi dùng làm cảnh chính.
+
+## 9. Duyệt khung cảnh trước khi ghép vào video
+Áp dụng rule **HA-05C** (`00_nen_tang/04_giao_thuc_phe_duyet.md`): contact sheet các cú máy + khung cảnh trống + khung có nhân vật và phụ đề ⇒ người dùng `approved` ⇒ mới render đủ khung. Mục 2–7 của tệp này là chuẩn để đối chiếu.

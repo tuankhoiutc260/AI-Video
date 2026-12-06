@@ -49,3 +49,6 @@ Bàn tay dạng "găng" có ngón cái và hai vạch ngón, cùng màu da với
 | Lông mi giống mày giận | bỏ lông mi khi mắt to |
 | Đường phẳng như clip-art | viền ngoài dùng nét dày–mảnh, thêm gradient và vệt sáng |
 | Áo bị vàng/lệch màu khi vào cảnh | tắt tone mapping cho nhân vật, lớp ánh sáng ấm yếu, blend thường |
+
+## 9. Tạo nhân vật mới
+Bộ vẽ nằm ở `bo_ve_nhan_vat/`: `assets/kit.js` (kit SVG), `assets/export.html` + `scripts/export_png.py` (xuất PNG từng biểu cảm), `references/` (`kit-api.md`, `style-guide.md`, `design-recipes.md`). Quy trình: trả lời 6 câu của `design-recipes.md` → viết cấu hình nhân vật → xuất PNG cho `neutral`, `surprised`, `happy_wave` → đặt vào `assets/characters/` của dự án (xem `G_video_2d_trong_3d/ma_nguon_mau/README.md`). Các ví dụ nhân vật có sẵn (`examples/`) không nằm trong repo.

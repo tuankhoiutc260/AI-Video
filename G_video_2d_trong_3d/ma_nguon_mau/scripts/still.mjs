@@ -18,7 +18,8 @@ const serveUrl = await bundle({ entryPoint: path.join(ROOT, 'src/remotion-compos
 console.log(`[still] bundled in ${fmt((Date.now() - t0) / 1000)}`);
 const chromiumOptions = { gl: GL };
 const browser = await openBrowser('chrome', { browserExecutable: EDGE, chromiumOptions, chromeMode: 'chrome-for-testing' });
-const inputProps = { quality, renderScale, smoke };
+const captions = String(arg('captions', '1')) === '1';
+const inputProps = { quality, renderScale, smoke, captions };
 const composition = await selectComposition({ serveUrl, id: 'Demo', inputProps, puppeteerInstance: browser });
 for (const f of frames) {
   const t = Date.now();

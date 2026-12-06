@@ -47,7 +47,7 @@ export function cameraAt(f) {
   };
 }
 
-// ---- 2D character expression -----------------------------------------------------------------------
+// ---- Character expression -----------------------------------------------------------------------
 export function expressionAt(f) {
   const idx = EXPRESSION.findIndex((e) => f >= e.from && f <= e.to);
   const i = idx < 0 ? EXPRESSION.length - 1 : idx;

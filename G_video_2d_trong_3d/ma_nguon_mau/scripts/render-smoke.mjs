@@ -5,8 +5,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import puppeteer from 'puppeteer-core';
 import { ROOT, EDGE, arg, freeMB, fmt } from './common.mjs';
+import { VIDEO } from '../config/scene.config.js';
 
-const total = Number(arg('frames', 300)), preroll = Number(arg('preroll', 150));
+const total = Number(arg('frames', VIDEO.durationInFrames)), preroll = Number(arg('preroll', 150));
 const out = path.join(ROOT, 'assets/smoke');
 fs.mkdirSync(out, { recursive: true });
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.png': 'image/png' };

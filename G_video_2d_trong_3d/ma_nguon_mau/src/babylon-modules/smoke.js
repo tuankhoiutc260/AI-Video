@@ -3,7 +3,7 @@
 // exhaust beat is an exact event tied to the locomotive's wheel travel. The loco is only represented by invisible depth proxies
 // so the smoke is correctly hidden behind the boiler/cab. Camera + loco motion come from the same shared/timeline.js as Three.js.
 import { cameraAt, locoZ, chuffAt, toWorld } from '../shared/timeline.js';
-import { VIDEO, RAIL_Y } from '../../config/scene.config.js';
+import { VIDEO, RAIL_Y, SCENE } from '../../config/scene.config.js';
 
 const B = window.BABYLON;
 const canvas = document.getElementById('c');
@@ -25,6 +25,8 @@ cam.fovMode = B.Camera.FOVMODE_VERTICAL_FIXED; cam.minZ = 0.1; cam.maxZ = 600;
 const occ = new B.StandardMaterial('occ', scene); occ.disableColorWrite = true; occ.disableLighting = true;
 const loco = new B.TransformNode('loco', scene);
 const proxy = (m) => { m.material = occ; m.parent = loco; return m; };
+const LOCO_SCENE = SCENE.id === 'ga_tau';
+if (LOCO_SCENE) {
 const boiler = proxy(B.MeshBuilder.CreateCylinder('boiler', { diameter: 1.74, height: 6.2, tessellation: 24 }, scene));
 boiler.rotation.x = Math.PI / 2; boiler.position.set(0, RAIL_Y + 2.75, 0.7);
 const smokebox = proxy(B.MeshBuilder.CreateCylinder('sb', { diameter: 1.76, height: 1.15, tessellation: 24 }, scene));
@@ -35,6 +37,11 @@ proxy(B.MeshBuilder.CreateBox('tender', { width: 2.3, height: 2.0, depth: 4.4 },
 proxy(B.MeshBuilder.CreateBox('frame', { width: 2.3, height: 1.2, depth: 8.0 }, scene)).position.set(0, RAIL_Y + 1.4, -0.3);
 proxy(B.MeshBuilder.CreateCylinder('chim', { diameterTop: 0.62, diameterBottom: 0.36, height: 1.25, tessellation: 14 }, scene)).position.set(0, RAIL_Y + 4.15, 4.35);
 proxy(B.MeshBuilder.CreateSphere('dome', { diameter: 0.9, segments: 10 }, scene)).position.set(0, RAIL_Y + 3.65, 1.3);
+} else {
+  proxy(B.MeshBuilder.CreateBox('cabin', { width: 3.3, height: 3.4, depth: 3.5 }, scene)).position.set(0, RAIL_Y + 1.4, -3.5);
+  proxy(B.MeshBuilder.CreateBox('croof', { width: 4.0, height: 1.5, depth: 4.2 }, scene)).position.set(0, RAIL_Y + 3.9, -3.5);
+  proxy(B.MeshBuilder.CreateBox('chimney', { width: 0.7, height: 3.4, depth: 0.7 }, scene)).position.set(0.9, RAIL_Y + 3.5, -4.3);
+}
 
 // ---- particle texture: soft puff with a little lumpiness ----------------------------------------------------------
 const tex = new B.DynamicTexture('puff', { width: 256, height: 256 }, scene, true);
@@ -90,13 +97,14 @@ function step(f, draw) {
   const c = cameraAt(Math.max(0, f));
   cam.position.set(c.pos[0], c.pos[1], c.pos[2]); cam.fov = (c.fov * Math.PI) / 180; cam.setTarget(new B.Vector3(c.target[0], c.target[1], c.target[2]));
   loco.position.set(0, 0, locoZ(f));
-  puff.emitter = new B.Vector3(0, RAIL_Y + 4.78, locoZ(f) + 4.35);
-  wisp.emitter = new B.Vector3(0, RAIL_Y + 4.8, locoZ(f) + 4.35);
+  const sm = LOCO_SCENE ? [0, RAIL_Y + 4.78, locoZ(f) + 4.35] : [SCENE.smoke.pos[0], RAIL_Y + SCENE.smoke.pos[1], SCENE.smoke.pos[2]];
+  puff.emitter = new B.Vector3(sm[0], sm[1], sm[2]);
+  wisp.emitter = new B.Vector3(sm[0], sm[1] + 0.02, sm[2]);
   jetL.emitter = new B.Vector3(-1.25, RAIL_Y + 0.45, locoZ(f) + 3.55);
   jetR.emitter = new B.Vector3(1.25, RAIL_Y + 0.45, locoZ(f) + 3.55);
-  if (chuffAt(f)) burst = 8;
-  if (burst > 0) { puff.manualEmitCount = -1; puff.emitRate = 620; burst--; } else { puff.manualEmitCount = 0; puff.emitRate = 0; }
-  if (chuffAt(f)) {
+  if (LOCO_SCENE ? chuffAt(f) : (((f % 40) + 40) % 40) === 0) burst = 8;
+  if (burst > 0) { puff.manualEmitCount = -1; puff.emitRate = LOCO_SCENE ? 620 : 150; burst--; } else { puff.manualEmitCount = 0; puff.emitRate = 0; }
+  if (LOCO_SCENE && chuffAt(f)) {
     if (f < 160) { jetL.manualEmitCount = 9; jetR.manualEmitCount = 9; }   // cylinder cocks open while pulling away
   }
   scene.render();

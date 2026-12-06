@@ -1,4 +1,4 @@
-// Central configuration for 10 s 2D-in-3D demo. Everything tweakable lives here.
+// Central configuration for GOLDEN LINE 10 s demo. Everything tweakable lives here.
 // World: right-handed, Y up, metres. Track runs along Z (x = 0). The locomotive faces +Z.
 // The "camera side" of the track is -X, the station platform is on the +X side.
 
@@ -13,7 +13,7 @@ export const QUALITY = {
 export const LOCO_PATH = { z0: -7.0, v0: 0.5, accel: 0.1 }; // z(t) = z0 + v0 t + accel t^2 / 2   (m, s)
 export const RAIL_Y = 0.3;                                    // height of rail head above ground
 
-// Expression timeline of the 2D character (existing exported presets only).
+// Expression timeline for Character (existing kit presets only).
 export const EXPRESSION = [
   { id: 'neutral', from: 0, to: 163 },
   { id: 'surprised', from: 164, to: 198 },
@@ -37,14 +37,27 @@ export const SHOTS = [
     target: { mode: 'loco', a: [-1.2, 3.55, -3.4], b: [-1.2, 3.6, -3.4] }, fov: [30, 25] },
 ];
 
-// 2D character position in locomotive-local coordinates.
+// Character's window position in locomotive-local coordinates.
 export const CHARACTER = { pos: [-0.65, 2.15, -3.5], height: 1.77, width: 1.095, pixel: { w: 672, h: 1088 } };
 
 // Station extras (2D kit presets) standing on the platform: [file, x, z, height m]
-export const EXTRAS = [];   // extra flat 2D characters: ['file', x, z, height]
+export const EXTRAS = [];   // extra flat 2D characters standing in the scene: ['file', x, z, height]
 
 export const SUN = { elevationDeg: 23, azimuthDeg: 215, color: '#ffc58a', intensity: 3.4 }; // azimuth measured from +X toward +Z, degrees
 export const FOG = { color: '#d8c3a2', density: 0.0105 };
 export const EXPOSURE = 0.8;
 
 export const PATHS = { smokeFrames: 'render/smoke', frames: 'render/frames', output: 'output/DEMO_10S.mp4', audio: 'assets/audio/ambience.wav' };
+
+// ---- script-driven timeline (see scripts/bien-dich-kich-ban.mjs). Arrays/objects are mutated in place so every importer sees it.
+import ACTIVE from './timeline.active.js';
+export const SCENE = { id: 'ga_tau', smoke: { mode: 'chuff' }, noTrees: null };
+export const CAPTIONS = [];
+export function applyTimeline(tl) {
+  if (!tl || tl.default) { SCENE.noTrees = [[[-9.5, -16.5], [0, -9]], [[-7.0, -12.5], [0, -4]]]; return; }
+  VIDEO.durationInFrames = tl.totalFrames;
+  SHOTS.splice(0, SHOTS.length, ...tl.shots); EXPRESSION.splice(0, EXPRESSION.length, ...tl.expression); CAPTIONS.splice(0, CAPTIONS.length, ...tl.captions);
+  Object.assign(LOCO_PATH, tl.loco); CHARACTER.pos.splice(0, 3, ...tl.character.pos);
+  SCENE.id = tl.scene; SCENE.smoke = tl.smoke; SCENE.noTrees = tl.noTrees;
+}
+applyTimeline(ACTIVE);

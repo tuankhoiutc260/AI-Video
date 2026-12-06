@@ -61,3 +61,6 @@
 **AI KHÔNG đánh giá, người quyết định:** không khí và độ hợp với câu chuyện, độ đẹp tổng thể, có "đúng gu" không, cảnh đủ chi tiết chưa.
 
 **Hiệu lực:** đổi cảnh, vị trí nhân vật, cú máy hay ánh sáng ⇒ duyệt lại. Quyết định hợp lệ như mọi HA: `approved`, `approved_with_exception`, `changes_requested`, `rejected`.
+
+## Thực thi bằng mã (2D-trong-3D)
+`G_video_2d_trong_3d/ma_nguon_mau/scripts/phe-duyet.mjs` ghi quyết định vào `config/phe_duyet.json` gắn với hash (PNG nhân vật cho HA-05N; mục cảnh, builder cảnh và timeline cho HA-05C). `render.mjs` đọc tệp này và **dừng (mã thoát 3)** nếu thiếu, bị từ chối hoặc đã lỗi thời. Lệnh `ghi` chỉ được chạy sau khi người dùng duyệt trong chat và bắt buộc `--nguoi`; AI không tự ghi bản duyệt.

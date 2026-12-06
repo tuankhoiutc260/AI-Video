@@ -28,7 +28,9 @@ Nhóm C viết cho phong cách phẳng 2D (Rich Clips: nhân vật đầu trứn
 node scripts/bien-dich-kich-ban.mjs config/kich_ban/<ten>.json    # kịch bản → config/timeline.active.js (in thống kê phụ đề)
 node scripts/render-smoke.mjs                                      # khói theo timeline mới
 node scripts/still.mjs --frames 40,120,180,300 --quality preview --scale 0.5 --smoke 1
-node scripts/render.mjs --quality final --smoke 1                  # + --captions 0 để tắt phụ đề
+node scripts/phe-duyet.mjs kiem                                    # HA-05N, HA-05C đã duyệt và còn hiệu lực chưa
+node scripts/phe-duyet.mjs ghi HA-05N approved --nguoi "<tên>"      # CHỈ ghi sau khi người dùng duyệt trong chat (AI không tự duyệt)
+node scripts/render.mjs --quality final --smoke 1                  # bị chặn nếu chưa duyệt; --captions 0 tắt phụ đề; --bo-qua-duyet 1 bỏ qua (báo cáo phải ghi rõ)
 node scripts/bien-dich-kich-ban.mjs --default                      # quay về timeline demo ban đầu
 ```
 

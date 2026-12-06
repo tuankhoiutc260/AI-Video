@@ -12,6 +12,7 @@ bo-skill-video-ai/
 ├─ D_danh_sach_kiem_tra/            D01 kiểm tra trước khi chạy · D02 chín câu hỏi · D03 cổng chất lượng · D04 QA & hoàn thành · D05 tái sử dụng · D06 bài học
 ├─ G_video_2d_trong_3d/             G00–G05  video nhân vật 2D trong cảnh 3D (Three · Pixi · Babylon · Remotion · FFmpeg / Blender)
 │   └─ ma_nguon_mau/                mã mẫu dùng chung: timeline tất định, DOF, render/encode, khói Babylon, cấu hình
+├─ H_cong_thuc_phong_cach/          H00 phong cách nhân vật · H01 phong cách bối cảnh (số liệu thật) · H02 asset CC0 + ảnh tham chiếu
 ├─ cong_cu/                         render_prompt.py · validate_pack.py · test_pack.py · values.example.json
 └─ index.json                       chỉ mục máy đọc (34 prompt, biến, liên kết)
 ```

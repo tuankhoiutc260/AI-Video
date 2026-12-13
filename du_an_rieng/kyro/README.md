@@ -17,6 +17,6 @@ Dựng lại (chạy từ gốc repo; bỏ tham số cuối nếu không có gi�
 bash cong_cu/video_canvas/dung_video.sh du_an_rieng/kyro/video_30s short.html out/tam out/kyro_30s.mp4 giong.mp3
 ```
 
-Video đầu tiên đã đăng: `video_dai/kyro_01.mp4`.
+Video đầu tiên đã đăng: `video_dai/kyro_01.mp4` (bản nén để đẩy được lên GitHub; bản gốc 24 MB giữ trên máy).
 
 Không lưu trong repo: các video render khác, file giọng đọc gốc (quyền sử dụng theo gói của công cụ tạo giọng), các bản nháp nhân vật cũ.

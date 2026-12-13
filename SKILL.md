@@ -35,6 +35,7 @@ python tools/render_prompt.py C04 --set TOPIC="Why airplane windows have a tiny 
 | Tạo nhân vật mới đúng phong cách | H00 + `H_cong_thuc_phong_cach/bo_ve_nhan_vat` (kit + xuất PNG) |
 | Duyệt nhân vật / duyệt khung cảnh | `00_nen_tang/04_giao_thuc_phe_duyet.md`: HA-05N (nhân vật xong), HA-05C (trước khi ghép vào video) |
 | Thêm một bối cảnh mới | G06 (đăng ký cảnh trong `config/canh.js` + builder trong `three-engine/scenes/`) |
+| Video đăng lên bị lướt / ít người xem | `D_danh_sach_kiem_tra/D07_hau_kiem_video_ngan_flop.md` |
 | Người dùng chê "chi tiết không hợp lý / thiếu chiều sâu" | G03 |
 
 ## Bản đồ

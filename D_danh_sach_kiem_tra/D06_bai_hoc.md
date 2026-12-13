@@ -21,3 +21,4 @@
 19. **Máy yếu là mặc định**: hai mức chất lượng, rào RAM, tiến độ ghi ra tệp, một luồng, ETA + lệnh theo dõi cho tác vụ dài — xem `G04`.
 20. **Đường dẫn dài trên Windows là nguồn lỗi âm thầm** (esbuild ENOENT, `git clone`, Python `open`): dùng đường dẫn ngắn hoặc `core.longpaths`.
 21. **Duyệt hình ảnh sớm, từng lớp:** nhân vật duyệt ngay khi tạo hình xong (HA-05N), khung cảnh duyệt trước khi ghép và render đủ khung (HA-05C). Lỗi thẩm mỹ phát hiện sau khi render đủ khung tốn gấp hàng chục lần thời gian sửa.
+22. **Đạt kỹ thuật không phải là hay:** thử 3 giây đầu trước khi dựng cả video, bắt đầu bằng bản ngắn, đặt tiêu chí giữ chân trước khi đăng — xem `D07_hau_kiem_video_ngan_flop.md`.

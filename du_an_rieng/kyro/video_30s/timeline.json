@@ -1,0 +1,11 @@
+[
+ {"id":"hook","dur":4.0},
+ {"id":"moon","dur":4.0},
+ {"id":"plutoIn","dur":1.6},
+ {"id":"plutoJump","dur":4.4},
+ {"id":"plutoReveal","dur":2.5},
+ {"id":"plutoStack","dur":2.5},
+ {"id":"rockIn","dur":2.2},
+ {"id":"rockJump","dur":5.8},
+ {"id":"ending","dur":3.0}
+]

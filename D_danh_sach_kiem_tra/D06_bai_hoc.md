@@ -22,3 +22,7 @@
 20. **Đường dẫn dài trên Windows là nguồn lỗi âm thầm** (esbuild ENOENT, `git clone`, Python `open`): dùng đường dẫn ngắn hoặc `core.longpaths`.
 21. **Duyệt hình ảnh sớm, từng lớp:** nhân vật duyệt ngay khi tạo hình xong (HA-05N), khung cảnh duyệt trước khi ghép và render đủ khung (HA-05C). Lỗi thẩm mỹ phát hiện sau khi render đủ khung tốn gấp hàng chục lần thời gian sửa.
 22. **Đạt kỹ thuật không phải là hay:** thử 3 giây đầu trước khi dựng cả video, bắt đầu bằng bản ngắn, đặt tiêu chí giữ chân trước khi đăng — xem `D07_hau_kiem_video_ngan_flop.md`.
+23. **Chừa vùng giao diện nền tảng che:** chữ không sát mép, không nằm dưới nút và phần mô tả; kiểm bằng khung mẫu trước khi dựng.
+24. **Mỗi cảnh một điểm nhìn, ít chữ, nhiều chi tiết hình:** quá sơ sài hay quá nhiều chữ đều bị chê.
+25. **Nhân vật hài dễ thành đáng sợ:** tránh mắt mũi lệch và răng lộ không đều; cho người làm kênh xem cận mặt sớm.
+26. **Lời đọc tạo một lần, cắt theo dòng, đặt theo mốc thời gian:** chốt đơn vị đo và khán giả trước khi tạo, vì đổi chữ trên hình thì giọng cũ lệch.

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>loading</title>
+<style>html,body{margin:0;background:#000}canvas{display:block;width:540px;height:540px}</style></head>
+<body>
+<canvas id="c" width="1080" height="1080"></canvas>
+<script type="module">
+// Square profile picture. Everything important stays inside the circle that platforms crop to.
+import { defs, skin } from '../../../H_cong_thuc_phong_cach/bo_ve_nhan_vat/assets/kit.js';
+import { kyroFig, P } from '../nhan_vat/kyro.js';
+
+const m = document.getElementById('c').getContext('2d');
+skin({head: {fill: '#F6C79E'}});
+const BASE = defs();
+const HANDS = [[-13, 33, 10, 8], [13, 33, -10, 8]];   // at the hips, so the circle crop never cuts them
+
+async function kyro(k, mood, faceY, tilt = 0) {
+  const n = defs().length, fig = kyroFig({mood, hands: HANDS}), added = defs().slice(n);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1080" viewBox="0 0 540 540"><defs>${BASE}${added}</defs><g transform="translate(270,${faceY + 126 * k}) scale(${k})">${fig}</g></svg>`;
+  const img = new Image();
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  await img.decode();
+  m.save(); m.translate(270, faceY); m.rotate(tilt); m.translate(-270, -faceY);
+  // white sticker edge so the head reads even at 40 px
+  m.shadowColor = '#fff'; m.shadowBlur = 0;
+  for (let a = 0; a < 24; a++) { m.shadowOffsetX = Math.cos(a * Math.PI / 12) * 14; m.shadowOffsetY = Math.sin(a * Math.PI / 12) * 14; m.drawImage(img, 0, 0, 540, 540); }
+  m.shadowColor = 'rgba(10,6,30,.45)'; m.shadowOffsetX = 0; m.shadowOffsetY = 18; m.shadowBlur = 30;
+  m.drawImage(img, 0, 0, 540, 540); m.restore();
+}
+const rnd = i => { const s = Math.sin(i * 127.1) * 43758.5453; return s - Math.floor(s); };
+function bg(inner, outer, ring) {
+  const g = m.createRadialGradient(270, 230, 20, 270, 270, 390);
+  g.addColorStop(0, inner); g.addColorStop(1, outer); m.fillStyle = g; m.fillRect(0, 0, 540, 540);
+  m.fillStyle = '#fff';
+  for (let i = 0; i < 70; i++) { m.globalAlpha = .25 + rnd(i + 9) * .6; m.beginPath(); m.arc(rnd(i) * 540, rnd(i + 50) * 540, .8 + rnd(i + 90) * 2.2, 0, 7); m.fill(); }
+  m.globalAlpha = 1;
+  if (ring) { m.strokeStyle = ring; m.lineWidth = 16; m.beginPath(); m.arc(270, 270, 258, 0, 7); m.stroke(); }
+}
+function rays(color) {
+  m.save(); m.translate(270, 290); m.fillStyle = color;
+  for (let i = 0; i < 14; i++) { m.rotate(Math.PI / 7); m.beginPath(); m.moveTo(0, 0); m.lineTo(-52, -500); m.lineTo(52, -500); m.fill(); }
+  m.restore();
+}
+function planet(x, y, r, c1, c2) {
+  const g = m.createRadialGradient(x - r * .4, y - r * .4, r * .1, x, y, r);
+  g.addColorStop(0, c1); g.addColorStop(1, c2); m.fillStyle = g; m.beginPath(); m.arc(x, y, r, 0, 7); m.fill();
+}
+
+const LOOKS = [
+  async () => { bg('#6A4BE0', '#171040', '#FFD43B'); planet(105, 140, 46, '#FFD0E4', '#C2507F'); planet(446, 400, 30, '#C9D4FF', '#4A5590'); await kyro(2.55, 'g_idle', 282); },
+  async () => { bg('#FFE066', '#FF8A1F'); rays('rgba(255,255,255,.28)'); await kyro(2.55, 'g_wow', 282); },
+  async () => { bg('#3FD0C9', '#0B4A6E', '#fff'); planet(432, 132, 52, '#FFE0B0', '#D9772E'); await kyro(2.55, 'g_fly', 284, -.12); },
+  async () => { bg('#FF7AB0', '#5A1A66'); rays('rgba(255,255,255,.12)'); await kyro(2.55, 'g_smug', 282, .08); }
+];
+window.render = async f => {
+  P.pop = 1; P.jaw = 1; P.flap = 1.2;
+  m.setTransform(2, 0, 0, 2, 0, 0);
+  await LOOKS[f]();
+};
+await window.render(0);
+document.title = 'ready';
+</script>
+</body>
+</html>

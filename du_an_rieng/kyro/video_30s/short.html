@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>loading</title>
+<style>html,body{margin:0;background:#000}canvas{display:block;width:540px;height:960px}</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="../../../cong_cu/video_canvas/nen_khong_gian.js"></script>
+<script type="module">
+// 30 s cut, feet first. Built from ../video_dai/long.html. Character in close-ups for the gag, to-scale wide shots for the facts.
+// Same take-off speed everywhere: 2.4261 m/s (a 30 cm hop on Earth). Jumps play in real time.
+import { defs, skin } from '../../../H_cong_thuc_phong_cach/bo_ve_nhan_vat/assets/kit.js';
+import { kyroFig, P } from '../nhan_vat/kyro.js';
+import { PROPS, AMBIENT, PPM, meter, twinkle, shootingStar, scaleProp, probe } from '../nhan_vat/scenery.js';
+
+const cv = document.getElementById('c'), m = cv.getContext('2d');
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const lerp = (a, b, k) => a + (b - a) * k;
+const out = k => 1 - (1 - k) ** 3;
+const back = k => 1 + 2.7 * (k - 1) ** 3 + 1.7 * (k - 1) ** 2;
+const spring = (t, f = 26, d = 8) => t < 0 ? 0 : Math.exp(-t * d) * Math.cos(t * f);
+
+const V = 2.4261, SMALL = .55, JX = 236;
+const layer = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w * 2; c.height = h * 2; const g = c.getContext('2d'); g.scale(2, 2); draw(g); return c; };
+
+/* ---------- worlds ---------- */
+const W = {
+  earth:   {g: 9.8,  color: '#4ADE80', name: 'EARTH',   mat: 'earth',   soil: '#1D2F29', seed: 11,  x: 120, y: 390, r: 120},
+  jupiter: {g: 23.1, color: '#FFB454', name: 'JUPITER', mat: 'jupiter', soil: '#2F2219', seed: 37,  x: 430, y: 390, r: 170},
+  mars:    {g: 3.7,  color: '#FF8A5C', name: 'MARS',    mat: 'mars',    soil: '#3C1D16', seed: 83,  x: 420, y: 380, r: 130},
+  moon:    {g: 1.6,  color: '#C9D4FF', name: 'MOON',    mat: 'moon',    soil: '#272A36', seed: 58,  x: 110, y: 380, r: 118},
+  pluto:   {g: .62,  color: '#FF8FC0', name: 'PLUTO',   mat: 'pluto',   soil: '#35232F', seed: 219, x: 420, y: 370, r: 130}
+};
+for (const k in W) {
+  const w = W[k]; w.key = k;
+  w.sky = layer(540, 960, g => space(g, w.seed, w.color));
+  w.planet = layer(540, 960, g => { globe(g, w.x, w.y, w.r, w.mat, {rot: -.3}); g.fillStyle = 'rgba(3,4,10,.5)'; g.beginPath(); g.arc(w.x, w.y, w.r, 0, 7); g.fill(); });
+  w.ground = layer(540, 960, g => ground(g, 700, w.soil, w.color, {seed: w.seed}));
+  w.props = layer(540, 960, g => PROPS[k](g));
+  w.front = layer(540, 960, g => { g.noRidge = true; g.beginPath(); g.rect(0, 704, 540, 256); g.clip(); PROPS[k](g); });
+}
+const EXTRA = {
+  moon: layer(540, 960, g => globe(g, 452, 372, 46, 'earth', {rot: .8})),
+  pluto: layer(540, 960, g => globe(g, 92, 372, 44, 'rock', {rot: .4})),
+  mars: layer(540, 960, g => globe(g, 92, 372, 30, 'rock', {rot: 1.7, lump: .2}))
+};
+const ROCKSKY = layer(540, 960, g => space(g, 301, '#B9A690'));
+const ROCK = layer(540, 960, g => globe(g, 270, 480, 200, 'rock', {rot: .9, lump: .14}));
+
+function world(w, t) {
+  m.drawImage(w.sky, 0, 0, 540, 960);
+  twinkle(m, t);
+  m.drawImage(w.planet, 0, 0, 540, 960);
+  if (EXTRA[w.key]) m.drawImage(EXTRA[w.key], 0, 0, 540, 960);
+  if (w.key === 'jupiter') AMBIENT.jupiter(m, t % 3 + 2.4);
+  m.drawImage(w.props, 0, 0, 540, 960);
+  m.drawImage(w.ground, 0, 0, 540, 960);
+  m.drawImage(w.front, 0, 0, 540, 960);
+  if (w.key !== 'jupiter') AMBIENT[w.key](m, t);
+}
+
+/* ---------- character ---------- */
+skin({head: {fill: '#F6C79E'}});   // the kit caches this gradient on first use, so create it before the snapshot
+const BASE = defs();
+async function kyro(x, y, k, pose, {ghosts = [], rot = 0, clip = null} = {}) {
+  const n = defs().length, fig = kyroFig(pose), added = defs().slice(n);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 540 960"><defs>${BASE}${added}</defs><g transform="translate(${x},${y}) scale(${k})">${fig}</g></svg>`;
+  const img = new Image();
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  await img.decode();
+  m.save();
+  if (clip) { m.beginPath(); m.arc(clip[0], clip[1], clip[2], 0, 7); m.clip(); }
+  for (const [dx, dy, a] of ghosts) { m.globalAlpha = a; m.drawImage(img, dx, dy, 540, 960); }
+  m.globalAlpha = 1;
+  if (rot) { const cy = y - 100 * k; m.translate(x, cy); m.rotate(rot); m.translate(-x, -cy); }
+  m.shadowColor = 'rgba(205,215,255,.75)'; m.shadowBlur = 22; m.drawImage(img, 0, 0, 540, 960); m.restore();
+}
+/* hand positions: [x, y from the shoulder, finger direction] */
+const H = {
+  hips: [[-13, 33, 10, 8], [13, 33, -10, 8]], out: [[-30, 20, -10, 10], [30, 20, 10, 10]], floor: [[-34, 46, -2, 14], [34, 46, 2, 14]],
+  up: [[-46, -34, -6, -14], [46, -34, 6, -14]], wide: [[-52, -26, -8, -12], [52, -26, 8, -12]], side: [[-52, 8, -14, 4], [52, 8, 14, 4]],
+  wave: [[-13, 33, 10, 8], [46, -40, 6, -14]], think: [[-13, 33, 10, 8], [4, 10, -10, -10]]
+};
+const mix = (a, b, k) => a.map((h, i) => h.map((v, j) => lerp(v, b[i][j], k)));
+const squash = (c, base = {}) => ({...base, hsx: 1 + c * .22, hsy: 1 - c * .2, legH: 34 - c * 20, spread: 13 + c * 14});
+const blink = (t, mood) => (t % 2.6 > 2.45 ? 'g_blink' : mood);
+
+/* ---------- overlay ---------- */
+function shadow(x, y, rx, op) { m.fillStyle = `rgba(0,0,0,${op})`; m.beginPath(); m.ellipse(x, y, rx, rx * .17, 0, 0, 7); m.fill(); }
+function word(s, y, size, color, pop, x = 270) {
+  if (pop <= 0) return;
+  const k = .35 + .65 * back(clamp(pop));
+  m.save(); m.translate(x, y - size * .32);
+  m.font = `800 ${size}px "Segoe UI"`; const fit = Math.min(1, 470 / m.measureText(s).width);
+  m.scale(k * fit, k * fit); m.globalAlpha = clamp(pop * 4); m.textAlign = 'center';
+  m.lineJoin = 'round'; m.lineWidth = size * .12; m.strokeStyle = '#0B0D17'; m.strokeText(s, 0, size * .32);
+  m.fillStyle = color; m.fillText(s, 0, size * .32); m.restore();
+}
+const number = (num, name, color, t, at) => { word(num, 210, 108, '#fff', seg(t, at, at + .25)); word(name, 254, 30, color, seg(t, at + .1, at + .35)); };
+const fmt = h => (h * 3.28084).toFixed(h < 3 ? 0 : 1) + ' ft';
+/* the height ruler in feet (value and marks are in metres) */
+function ftMeter(value, color, marks) {
+  const x = 36, y0 = 700, top = y0 - 5 * PPM, y = v => y0 - v * PPM;
+  m.save(); m.fillStyle = 'rgba(6,8,18,.55)'; m.beginPath(); m.roundRect(x - 12, top - 12, 24, y0 - top + 24, 12); m.fill();
+  m.fillStyle = color; m.shadowColor = color; m.shadowBlur = 14; m.beginPath(); m.roundRect(x - 6, y(Math.max(0, value)), 12, Math.max(0, value) * PPM + 2, 5); m.fill(); m.restore();
+  m.font = '700 14px "Segoe UI"'; m.fillStyle = '#C9D4FF'; m.textAlign = 'left';
+  for (let ft = 0; ft <= 16; ft += 2) { const yy = y(ft / 3.28084), big = ft % 4 === 0; stroke([[x + 12, yy, x + (big ? 22 : 17), yy]], '#C9D4FF', big ? 2 : 1, .7); if (ft && big) m.fillText(ft + ' ft', x + 27, yy + 5); }
+  marks.forEach(([v, c]) => stroke([[x - 15, y(v), x - 6, y(v)]], c, 3));
+}
+function stroke(pts, color, w, alpha = 1) {
+  m.save(); m.globalAlpha = alpha; m.strokeStyle = color; m.lineWidth = w; m.lineCap = 'round';
+  for (const [a, b, c, d] of pts) { m.beginPath(); m.moveTo(a, b); m.lineTo(c, d); m.stroke(); }
+  m.restore();
+}
+const dust = (x, y, age, color, r0 = 120) => {
+  if (age < 0 || age > .45) return;
+  const r = r0 + out(age / .45) * r0 * .75;
+  stroke([-1, 1].flatMap(g => [[x + g * r, y - 6, x + g * (r + r0 * .28), y - 20], [x + g * (r - 14), y - 28, x + g * (r + 6), y - 54]]), color, 6, 1 - age / .45);
+};
+function dashes(y, color, x0 = 60, x1 = 450) { m.save(); m.strokeStyle = color; m.lineWidth = 3; m.setLineDash([10, 8]); m.beginPath(); m.moveTo(x0, y); m.lineTo(x1, y); m.stroke(); m.restore(); }
+function rays(x, y, alpha) {
+  m.save(); m.translate(x, y); m.globalAlpha = alpha; m.fillStyle = '#FFD43B';
+  for (let i = 0; i < 14; i++) { m.rotate(Math.PI / 7); m.beginPath(); m.moveTo(0, 0); m.lineTo(-34, -640); m.lineTo(34, -640); m.fill(); }
+  m.restore();
+}
+function disc(x, y, r, fill, edge) {
+  m.save(); m.shadowColor = edge; m.shadowBlur = 16; m.fillStyle = fill; m.beginPath(); m.arc(x, y, r, 0, 7); m.fill(); m.restore();
+  m.save(); m.lineWidth = 6; m.strokeStyle = edge; m.beginPath(); m.arc(x, y, r, 0, 7); m.stroke(); m.restore();
+}
+/* countdown ring with a number */
+function countdown(x, y, left, total, color) {
+  if (left <= 0) return;
+  disc(x, y, 44, '#141022', '#2A2440');
+  m.save(); m.lineWidth = 8; m.strokeStyle = color; m.lineCap = 'round'; m.beginPath(); m.arc(x, y, 44, -Math.PI / 2, -Math.PI / 2 + 6.283 * left / total); m.stroke(); m.restore();
+  word(String(Math.ceil(left)), y + 17, 48, '#fff', 1, x);
+}
+/* reaction close-up of the same character, clipped into a circle */
+async function bubble(x, y, r, pose, pop, edge) {
+  if (pop <= 0) return;
+  const rr = r * back(clamp(pop));
+  disc(x, y, rr, '#1B1430', edge);
+  const k = rr / 74;
+  await kyro(x, y + 126 * k, k, {hands: H.side, ...pose}, {clip: [x, y, Math.max(0, rr - 3)]});
+}
+
+/* ---------- heights reached so far, shown on the meter ---------- */
+const peak = w => V * V / (2 * w.g);
+const air = w => 2 * V / w.g;
+const ORDER = ['moon', 'pluto'];
+const marks = key => ORDER.slice(0, ORDER.indexOf(key)).map(k => [peak(W[k]), W[k].color]);
+const seenWith = key => ORDER.slice(0, ORDER.indexOf(key) + 1).map(k => [peak(W[k]), W[k].color]);
+
+/* ---------- to-scale wide shot: real-time jumps ---------- */
+async function wide(key, t, starts, {mood = 'g_idle', face = mood, flip = null} = {}) {
+  const w = W[key], T = air(w);
+  let tau = -1, n = -1;
+  starts.forEach((s, i) => { if (t >= s) { n = i; tau = t - s; } });
+  const flying = tau >= 0 && tau < T, h = flying ? V * tau - .5 * w.g * tau * tau : 0;
+  const best = tau < 0 ? 0 : tau >= T / 2 || n > 0 ? peak(w) : h;
+  const landed = tau >= T ? tau - T : -1, next = starts.find(s => s > t);
+  const crouch = next !== undefined ? seg(t, next - .28, next) : 0;
+  const sq = crouch * .9 + (landed >= 0 ? spring(landed, 22, 8) * .8 : 0);
+  world(w, t);
+  ftMeter(h, w.color, best >= peak(w) - 1e-6 ? seenWith(key) : marks(key));
+  if (best > 0) dashes(700 - best * PPM - 2, w.color, 58, 330);
+  if (tau >= 0) { dust(JX, 700, tau, '#fff', 40); dust(JX, 700, landed, '#fff', 40); }
+  // strobe images: where he was, evenly spaced in time
+  const ghosts = [];
+  if (flying && T > 1) for (let a = .5; a < tau - .2; a += Math.max(.5, T / 8)) ghosts.push([0, -(V * a - .5 * w.g * a * a - h) * PPM, .2]);
+  const y = 700 - h * PPM, spin = flip ? seg(tau, flip[0], flip[1]) : 0;
+  shadow(JX, 704, 34 - Math.min(h, 4) * 5, .45);
+  await kyro(JX, y, SMALL, squash(sq, {mood: flying ? mood : blink(t, 'g_idle'), g: flying && w.g < 5 ? -1 : 0, hands: flying ? mix(H.floor, H.wide, out(seg(tau, 0, Math.min(.25, T / 2)))) : sq > .2 ? H.floor : H.hips}), {ghosts, rot: spin * Math.PI * 2});
+  await bubble(410, 500, 82, {mood: flying ? face : crouch > .5 ? 'g_think' : blink(t, 'g_idle'), g: flying ? -1 : 0}, seg(t, .1, .35), w.color);
+  word(fmt(flying && tau < T / 2 ? h : best), 210, 92, '#fff', 1);
+  word(w.name, 254, 30, w.color, 1);
+  return {h, tau, T};
+}
+/* ---------- close shot helper ---------- */
+async function close(key, t, pose, {k = 1.95, y = 700, x = 270, before = null, meterOn = true} = {}) {
+  world(W[key], t);
+  if (meterOn) ftMeter(0, W[key].color, marks(key));
+  if (before) before();
+  shadow(x, 706, 90, .35);
+  await kyro(x, y, k, pose);
+}
+
+const SHOT = {
+  async hook(t) {                     // already in the air, big, with the question on the very first frame
+    const w = W.pluto, rise = out(seg(t, 0, 1.4));
+    m.drawImage(w.sky, 0, 0, 540, 960); twinkle(m, t);
+    m.drawImage(w.planet, 0, lerp(0, 260, rise), 540, 960);
+    m.drawImage(w.ground, 0, lerp(-40, 330, rise), 540, 960);
+    for (let i = 0; i < 14; i++) { const x = 30 + (i * 149) % 490, y = 360 + ((i * 197 + t * 520) % 620); stroke([[x, y, x, y + 46]], '#FFD6EA', 4, .4); }
+    await kyro(270 + Math.sin(t * 2.6) * 12, lerp(780, 690, rise) - t * 10, lerp(2.0, 1.55, rise), {mood: t < 2.6 ? 'g_fly' : 'g_wow', g: -1, lift: 20, spread: 24 + Math.sin(t * 9) * 5, tilt: Math.sin(t * 3) * 8, hands: H.wide}, {rot: Math.sin(t * 2) * .12});
+    word('1 ft on Earth.', 150, 46, '#fff', 1);
+    word('On PLUTO?', 232, 84, '#FF8FC0', 1);
+    [['A', '4 ft', 100], ['B', '8 ft', 270], ['C', '16 ft', 440]].forEach(([letter, v, x], i) => {
+      const p = seg(t, .35 + i * .3, .6 + i * .3); if (p <= 0) return;
+      const col = ['#4ADE80', '#FFD43B', '#FF8FC0'][i], beat = t > 1.6 && Math.floor(t * 3) % 3 === i ? 1.12 : 1;
+      disc(x, 312, 52 * back(p) * beat, '#1B1430', col);
+      word(letter, 303, 32, col, p, x); word(v, 341, 28, '#fff', p, x);
+    });
+  },
+  async moon(t) { await wide('moon', t, [.25], {mood: 'g_fly'}); word('First: the Moon', 118, 34, '#C9D4FF', seg(t, 0, .2)); },
+  async plutoIn(t) {
+    const c = out(seg(t, .35, 1.3)), tremble = Math.sin(t * 95) * 3 * c;
+    await close('pluto', t, squash(c * 1.4, {mood: c < .4 ? 'g_smug' : 'g_heavy', hands: mix(H.hips, H.floor, c)}), {k: 2.1, x: 270 + tremble});
+    word('Now PLUTO.', 170, 58, '#FF8FC0', seg(t, 0, .2));
+    word('Jump!', 262, 90, '#fff', seg(t, .9, 1.1));
+  },
+  async plutoJump(t) {
+    const r = await wide('pluto', t, [.15], {mood: 'g_fly'});
+    const q = seg(t, 1.4, 3.0);
+    if (q > 0 && q < 1) probe(m, lerp(600, -80, q), 320 + Math.sin(q * 6) * 10, t);
+    if (t > 2.4) word('still going up…', 292, 34, '#FFD43B', seg(t, 2.4, 2.65));
+    if (r.tau > 0) word(r.tau.toFixed(1) + ' s', 800, 40, '#FFC2DE', 1);
+  },
+  async plutoReveal(t) {
+    m.drawImage(W.pluto.sky, 0, 0, 540, 960); twinkle(m, t);
+    m.drawImage(W.pluto.planet, 0, 260, 540, 960);
+    AMBIENT.pluto(m, t);
+    P.pop = clamp(1 - spring(t, 18, 6), .05, 1.05); P.jaw = clamp(1 - spring(t - .06, 16, 5.5), .15, 1.2);
+    rays(270, 560, .28);
+    const z = out(seg(t, 0, .15));
+    await kyro(270 + spring(t, 55, 8) * 14, lerp(700, 830, z), lerp(1.8, 2.35, z), {mood: 'g_wow', g: -1, hands: H.side});
+    number('15.6 ft', 'PLUTO  (4.75 m)', W.pluto.color, t, .02);
+    word('Did you pick C?', 320, 36, '#fff', seg(t, 1.1, 1.35));
+  },
+  async plutoStack(t) {
+    const w = W.pluto, one = 1.7 * PPM, top = 700 - peak(w) * PPM;
+    world(w, t);
+    ftMeter(peak(w), w.color, seenWith('pluto'));
+    dashes(top, '#FFD43B');
+    for (let i = 0; i < 3; i++) {
+      const pop = seg(t, .15 + i * .3, .4 + i * .3);
+      if (pop <= 0) continue;
+      const full = i < 2 ? 1 : peak(w) / 1.7 - 2;
+      m.save(); if (i === 2) { m.beginPath(); m.rect(300, 700 - (i + full) * one, 130, full * one + 4); m.clip(); }
+      await kyro(364, 700 - i * one + (1 - back(pop)) * 40, SMALL, {mood: i === 2 ? 'g_blink' : 'g_idle', hands: H.hips});
+      m.restore();
+    }
+    await kyro(JX, top + Math.sin(t * 4) * 4, SMALL, {mood: 'g_wow', g: -1, lift: 14, spread: 20, hands: H.wide});
+    await bubble(130, 440, 66, {mood: 'g_wow', g: -1}, 1, w.color);
+    word('Almost 3 of you.', 205, 60, '#fff', seg(t, .6, .85));
+    word('7.8 seconds in the air', 254, 30, w.color, seg(t, 1.0, 1.25));
+  },
+  async rockIn(t) {
+    m.drawImage(ROCKSKY, 0, 0, 540, 960); twinkle(m, t);
+    const k = lerp(.5, 1.5, out(seg(t, 0, .9))), cy = lerp(520, 1010, out(seg(t, 0, .9)));
+    m.drawImage(ROCK, 270 - 270 * k, cy - 480 * k, 540 * k, 960 * k);
+    const c = out(seg(t, 1.5, 2.15));
+    if (t > .5) await kyro(270, lerp(300, 722, out(seg(t, .5, 1.0))), 1.7, squash(c, {mood: c > .3 ? 'g_idle' : 'g_smug', hands: mix(H.wave, H.floor, c)}));
+    word('A tiny space rock.', 190, 52, '#E8D8C0', seg(t, 0, .2));
+    word('Do NOT jump.', 262, 56, '#FF6F61', seg(t, .7, .9));
+  },
+  async rockJump(t) {
+    m.drawImage(ROCKSKY, 0, 0, 540, 960); twinkle(m, t);
+    const go = t - .2, q = out(seg(go, 0, 5.4)), k = lerp(1.5, .42, q), cy = lerp(1010, 1040, q);
+    m.drawImage(ROCK, 270 - 270 * k, cy - 480 * k, 540 * k, 960 * k);
+    const h = go > 0 ? rockHeight(go) : 0;
+    dust(270, 722, go, '#E8D8C0');
+    for (let i = 0; i < 12; i++) { const x = 40 + (i * 137) % 480, y = ((i * 211 + t * 300) % 900) - 100; stroke([[x, y, x, y + 34]], '#E8D8C0', 3, .35 * seg(go, .2, .8)); }
+    const size = lerp(1.7, .55, q), x = 250 + Math.sin(t * 1.4) * 40 * q, y = go > 0 ? lerp(722, 470, out(seg(go, 0, 2.2))) - q * 60 : 722;
+    const mood = go < 0 ? 'g_heavy' : go < 1.8 ? 'g_fly' : go < 3.4 ? blink(t, 'g_think') : 'g_uhoh';
+    await kyro(x, y, size, {mood, g: -1, lift: 16, spread: 24, tilt: Math.sin(t * 2) * 7, hands: go < 2.8 ? H.wide : H.wave}, {rot: go > 0 ? Math.sin(t * 1.3) * .22 : 0});
+    await bubble(422, 470, 72, {mood, g: -1}, seg(go, .6, .85), '#E8D8C0');
+    word(Math.round(h * 3.28084) + ' ft', 210, 100, '#fff', 1);
+    word(go < 3.4 ? 'and counting…' : 'He is NOT coming back.', 262, 36, '#FFD43B', seg(go, go < 3.4 ? 1.2 : 3.4, go < 3.4 ? 1.45 : 3.65));
+  },
+  async ending(t) {
+    m.drawImage(ROCKSKY, 0, 0, 540, 960); twinkle(m, t);
+    const k = lerp(.2, .14, t / 3);
+    m.drawImage(ROCK, 130 - 270 * k, 760 - 480 * k, 540 * k, 960 * k);
+    stroke([[145, 735, 300, 540]], '#E8D8C0', 2, .35);
+    await kyro(300 + t * 14, 560 - t * 14, lerp(.85, .5, t / 3), {mood: 'g_uhoh', g: -1, lift: 16, spread: 24, hands: H.wave}, {rot: t * .5});
+    shootingStar(m, t, 1.0, 520, 330);
+    word('1 hour later: ' + Math.round(rockHeight(3600) / 1609.34) + ' miles up', 150, 36, '#E8D8C0', seg(t, 0, .2));
+    word('Where would', 232, 58, '#fff', seg(t, .5, .75));
+    word('YOU jump first?', 298, 58, '#FFD43B', seg(t, .8, 1.05));
+  }
+};
+
+/* height above the 4 km rock: gravity weakens with distance (density 2000 kg/m3, not spinning) */
+function rockHeight(t) {
+  const R = 2000, g0 = 4 / 3 * Math.PI * 6.674e-11 * 2000 * R, dt = Math.max(t / 2000, 1 / 300);
+  let h = 0, v = V;
+  for (let s = 0; s < t; s += dt) { const d = Math.min(dt, t - s); v -= g0 * (R / (R + h)) ** 2 * d; h += v * d; }
+  return h;
+}
+
+/* ---------- timeline ---------- */
+const TL = await (await fetch('timeline.json')).json();
+let acc = 0; for (const s of TL) { s.at = acc; acc += s.dur; }
+window.TOTAL = Math.round(acc * 30);
+const SOFT = new Set(['plutoStack']);      // no white flash, the scene continues
+window.render = async f => {
+  const T = f / 30, s = TL.findLast(x => x.at <= T + 1e-6), t = T - s.at;
+  P.flap = f * 1.9; P.pop = 1; P.jaw = 1;
+  m.setTransform(2, 0, 0, 2, 0, 0);
+  await SHOT[s.id](t);
+  const flash = s.id === 'plutoReveal' ? (1 - t / .16) * 1.1 : s.at > 0 && !SOFT.has(s.id) ? 1 - t / .12 : 0;
+  if (flash > 0) { m.fillStyle = `rgba(255,255,255,${clamp(flash * .7)})`; m.fillRect(0, 0, 540, 960); }
+  // progress bar: how far through the video
+  m.fillStyle = 'rgba(255,255,255,.18)'; m.fillRect(0, 0, 540, 6); m.fillStyle = '#FFD43B'; m.fillRect(0, 0, 540 * (f + 1) / window.TOTAL, 6);
+};
+await window.render(0);
+document.title = 'ready';
+</script>
+</body>
+</html>

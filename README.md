@@ -1,6 +1,6 @@
 # bo-skill-video-ai
 
-Bộ skill **dùng chung** để làm video AI ngắn: phân tích kênh, thiết kế skill, sản xuất video có cổng duyệt, và dựng video nhân vật 2D trong cảnh 3D. Không chứa thiết kế nhân vật riêng hay dữ liệu của một kênh cụ thể.
+Bộ skill **dùng chung** để làm video AI ngắn: phân tích kênh, thiết kế skill, sản xuất video có cổng duyệt, và dựng video nhân vật 2D trong cảnh 3D. Phần dùng chung không chứa thiết kế nhân vật riêng hay dữ liệu của một kênh cụ thể; những thứ đó nằm riêng trong `du_an_rieng/`.
 
 ```
 bo-skill-video-ai/
@@ -13,7 +13,8 @@ bo-skill-video-ai/
 ├─ G_video_2d_trong_3d/             G00–G06  video nhân vật 2D trong cảnh 3D; G06 nối quy trình C với 2D-trong-3D (kịch bản → cú máy, biểu cảm, phụ đề)
 │   └─ ma_nguon_mau/                pipeline chạy được: 2 cảnh mẫu (ga_tau, nha_go), biên dịch kịch bản, phụ đề, DOF, render/encode, khói Babylon
 ├─ H_cong_thuc_phong_cach/          H00 phong cách nhân vật · H01 phong cách bối cảnh (số liệu thật) · H02 asset CC0 + ảnh tham chiếu · bo_ve_nhan_vat (kit vẽ nhân vật + xuất PNG)
-├─ cong_cu/                         render_prompt.py · validate_pack.py · test_pack.py · values.example.json
+├─ cong_cu/                         video_canvas (dựng video 2D) · render_prompt.py · validate_pack.py · test_pack.py · values.example.json
+├─ du_an_rieng/                     dự án của từng kênh (nhân vật, video, tài liệu riêng)
 └─ index.json                       chỉ mục máy đọc (34 prompt, biến, liên kết)
 ```
 
